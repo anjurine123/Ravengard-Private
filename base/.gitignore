@@ -1,0 +1,8 @@
+/libraries/
+/logs/
+/config/
+/cache/
+/crash-reports/
+/usercache.json
+
+/maps/tutorial/
