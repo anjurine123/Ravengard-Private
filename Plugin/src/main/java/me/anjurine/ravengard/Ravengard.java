@@ -1,5 +1,6 @@
 package me.anjurine.ravengard;
 
+import me.anjurine.ravengard.item.LockedSlots;
 import me.anjurine.ravengard.management.Cooldown;
 import me.anjurine.ravengard.management.Hud;
 import me.anjurine.ravengard.util.LunarScoreboard;
@@ -18,6 +19,7 @@ public final class Ravengard extends JavaPlugin {
         new LunarScoreboard(this).register();
         listener = new Listener(hud, cooldown);
         Bukkit.getPluginManager().registerEvents(listener, this);
+        Bukkit.getPluginManager().registerEvents(new LockedSlots(), this);
     }
 
     @Override

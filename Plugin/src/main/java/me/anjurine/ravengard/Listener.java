@@ -1,7 +1,9 @@
 package me.anjurine.ravengard;
 
+import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
 import com.destroystokyo.paper.event.player.PlayerPostRespawnEvent;
 import com.destroystokyo.paper.event.server.ServerTickEndEvent;
+import me.anjurine.ravengard.item.StarterKit;
 import me.anjurine.ravengard.management.Cooldown;
 import me.anjurine.ravengard.management.Hud;
 import me.anjurine.ravengard.management.status.Health;
@@ -9,16 +11,16 @@ import me.anjurine.ravengard.management.status.Stamina;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.attribute.Attribute;
-import org.bukkit.attribute.AttributeModifier;
+import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.entity.EntityRegainHealthEvent;
 import org.bukkit.event.entity.EntityRegainHealthEvent.RegainReason;
+import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.event.player.PlayerToggleSprintEvent;
-import org.bukkit.inventory.ItemStack;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -75,17 +77,35 @@ public class Listener implements org.bukkit.event.Listener {
     }
 
     @EventHandler
-    public void onRespawn(PlayerPostRespawnEvent event) {
-        stamina(event.getPlayer()).refill();
+    public void onEntityAdded(EntityAddToWorldEvent event) {
+        if (event.getEntity() instanceof Item item) {
+            item.setUnlimitedLifetime(true);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onDeath(PlayerDeathEvent event) {
+        // Respawn supplies the kit again, so it shouldn't also drop on the ground.
+        if (!event.getKeepInventory()) {
+            event.getDrops().removeIf(StarterKit::contains);
+        }
     }
 
     @EventHandler
+    public void onRespawn(PlayerPostRespawnEvent event) {
+        Player player = event.getPlayer();
+        stamina(player).refill();
+        StarterKit.give(player, player.getWorld());
+    }
+
+    @EventHandler(ignoreCancelled = true)
     public void onTp(PlayerTeleportEvent event) {
         Player player = event.getPlayer();
         player.getAttribute(Attribute.MAX_HEALTH).setBaseValue(40);
         player.setHealth(40);
         stamina(player).refill();
         player.setLevel(0);
+        StarterKit.give(player, event.getTo().getWorld());
         hud.update(player, Stamina.StaminaBar.read(player));
     }
 
