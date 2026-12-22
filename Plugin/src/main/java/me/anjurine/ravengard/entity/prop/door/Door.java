@@ -5,6 +5,7 @@ import me.anjurine.ravengard.entity.prop.AnimatedProp;
 import me.anjurine.ravengard.entity.prop.PropDisplay;
 import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.ShadowColor;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.util.Ticks;
 import org.bukkit.Location;
@@ -127,7 +128,9 @@ public final class Door extends AnimatedProp {
         }
 
         final TextColor castText = TextColor.color(0xFEFD02);
-        Component title = Component.text(open ? "Closing..." : "Opening...", castText);
+        // The shader draws its own shadow; vanilla's would stay at the original BossBar position.
+        Component title = Component.text(open ? "Closing..." : "Opening...", castText)
+                .shadowColor(ShadowColor.none());
         progressBar = BossBar.bossBar(title, 0f, BossBar.Color.BLUE, BossBar.Overlay.PROGRESS);
         player.showBossBar(progressBar);
     }
