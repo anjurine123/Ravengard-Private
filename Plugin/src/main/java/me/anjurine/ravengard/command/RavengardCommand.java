@@ -2,6 +2,7 @@ package me.anjurine.ravengard.command;
 
 import me.anjurine.ravengard.entity.EntityManager;
 import me.anjurine.ravengard.entity.RavengardEntity;
+import me.anjurine.ravengard.management.item.Trinkets;
 import me.anjurine.ravengard.entity.prop.door.Door;
 import me.anjurine.ravengard.entity.prop.door.DoorConfig;
 import me.anjurine.ravengard.entity.prop.door.DoorModel;
@@ -22,10 +23,12 @@ import java.util.Locale;
 public final class RavengardCommand implements TabExecutor {
     private final EntityManager entities;
     private final DoorConfig doors;
+    private final Trinkets trinkets;
 
-    public RavengardCommand(EntityManager entities, DoorConfig doors) {
+    public RavengardCommand(EntityManager entities, DoorConfig doors, Trinkets trinkets) {
         this.entities = entities;
         this.doors = doors;
+        this.trinkets = trinkets;
     }
 
     @Override
@@ -90,6 +93,7 @@ public final class RavengardCommand implements TabExecutor {
     private boolean clear(CommandSender sender) {
         int count = entities.entities().size();
         doors.clear();
+        trinkets.clear();
         entities.clear();
         sender.sendMessage(Component.text("Removed " + count + " entities.", NamedTextColor.GREEN));
         return true;
@@ -109,9 +113,10 @@ public final class RavengardCommand implements TabExecutor {
     private boolean reload(CommandSender sender) {
         try {
             int count = doors.load();
-            sender.sendMessage(Component.text("Reloaded " + count + " doors.", NamedTextColor.GREEN));
+            trinkets.load();
+            sender.sendMessage(Component.text("Reloaded " + count + " doors and refreshed trinkets.", NamedTextColor.GREEN));
         } catch (RuntimeException e) {
-            sender.sendMessage(Component.text("Cannot reload doors: " + e.getMessage(), NamedTextColor.RED));
+            sender.sendMessage(Component.text("Cannot reload props: " + e.getMessage(), NamedTextColor.RED));
         }
         return true;
     }

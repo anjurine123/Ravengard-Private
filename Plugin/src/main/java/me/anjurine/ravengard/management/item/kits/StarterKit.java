@@ -21,7 +21,6 @@ public final class StarterKit {
         ItemRegistry.load(file);
 
         Map<String, StarterSlot> byId = new LinkedHashMap<>();
-        ItemRegistry.ids().forEach(id -> byId.put(id, new StarterSlot(id, ItemRegistry.get(id))));
 
         // Slot bindings are declared here, not in the item registry.
         Map<Integer, StarterSlot> bySlot = new LinkedHashMap<>();
@@ -42,10 +41,8 @@ public final class StarterKit {
 
     private static void bind(Map<Integer, StarterSlot> slots, Map<String, StarterSlot> items, int index, String id,
                              BiFunction<String, ItemStack, StarterSlot> factory) {
-        StarterSlot existing = items.get(id);
-        if (existing == null) throw new IllegalArgumentException("Unknown item: " + id);
         if (index < 0 || index > 40) throw new IllegalArgumentException("Invalid slot: " + index);
-        StarterSlot slot = factory.apply(id, existing.getTemplate());
+        StarterSlot slot = factory.apply(id, ItemRegistry.get(id));
         if (slots.put(index, slot) != null) throw new IllegalArgumentException("Duplicate slot: " + index);
         items.put(id, slot);
     }

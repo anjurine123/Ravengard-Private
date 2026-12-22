@@ -2,6 +2,7 @@ package me.anjurine.ravengard;
 
 import me.anjurine.ravengard.command.RavengardCommand;
 import me.anjurine.ravengard.entity.EntityManager;
+import me.anjurine.ravengard.management.item.Trinkets;
 import me.anjurine.ravengard.entity.prop.door.DoorConfig;
 import me.anjurine.ravengard.management.item.LockedSlots;
 import me.anjurine.ravengard.management.item.kits.StarterKit;
@@ -31,6 +32,10 @@ public final class Ravengard extends JavaPlugin {
         new LunarScoreboard(this).register();
         entities = new EntityManager();
         Bukkit.getPluginManager().registerEvents(entities, this);
+        saveResource("trinkets.json", false);
+        Trinkets trinkets = new Trinkets(getDataFolder().toPath().resolve("trinkets.json"), entities);
+        Bukkit.getPluginManager().registerEvents(trinkets, this);
+        trinkets.load();
         saveResource("doors.json", true);
         doors = new DoorConfig(getDataFolder().toPath().resolve("doors.json"), entities);
         getLogger().info("Configured " + doors.load() + " doors");
@@ -40,7 +45,7 @@ public final class Ravengard extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(new LockedSlots(), this);
 
         var command = getCommand("ravengard");
-        if (command != null) command.setExecutor(new RavengardCommand(entities, doors));
+        if (command != null) command.setExecutor(new RavengardCommand(entities, doors, trinkets));
     }
 
     @Override

@@ -1,0 +1,17 @@
+{
+  "pool": [
+    "alexandrite", "bag_of_seeds", "bone_die", "bottle_of_spring_water",
+    "bottle_of_springwater", "bronze_amulet", "bronze_bowl", "bronze_chalice",
+    "bronze_pendant", "citrine", "crystal_skull", "cursed_doll", "cursed_flower",
+    "diamond", "emerald", "forest_amber", "goblin_war_horn", "golden_amulet",
+    "golden_bowl", "golden_chalice", "golden_compass", "golden_pendant",
+    "golden_raven_statue", "mossy_goblet", "music_box", "opal", "rope", "ruby",
+    "sapphire", "silver_amulet", "silver_bowl", "silver_chalice", "silver_pendant",
+    "teardrop_jewel", "topaz"
+  ],
+  "spots": [
+    { "world": "maps/tutorial", "x": -85, "y": 69, "z": -4, "yaw": 270 },
+    { "world": "maps/tutorial", "x": -78, "y": 67, "z": -8, "yaw": 0 },
+    { "world": "maps/tutorial", "x": -68, "y": 68, "z": -6, "yaw": 90 }
+  ]
+}

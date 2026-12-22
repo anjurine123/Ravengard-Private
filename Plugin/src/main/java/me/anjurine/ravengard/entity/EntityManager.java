@@ -39,6 +39,10 @@ public final class EntityManager implements Listener {
         return List.copyOf(entities);
     }
 
+    public RavengardEntity find(Entity handle) {
+        return byHandle.get(handle.getUniqueId());
+    }
+
     public void clear() {
         for (RavengardEntity entity : List.copyOf(entities)) {
             unregister(entity);
@@ -57,7 +61,7 @@ public final class EntityManager implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onInteract(PlayerInteractAtEntityEvent event) {
-        RavengardEntity entity = byHandle.get(event.getRightClicked().getUniqueId());
+        RavengardEntity entity = find(event.getRightClicked());
         if (!(entity instanceof Interactable interactable) || !entity.isAlive()) return;
         event.setCancelled(true);
         interactable.onInteract(event.getPlayer(), event.getHand());

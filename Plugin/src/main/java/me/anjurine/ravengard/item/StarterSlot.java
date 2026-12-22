@@ -1,13 +1,11 @@
 package me.anjurine.ravengard.item;
 
-import org.bukkit.NamespacedKey;
+import me.anjurine.ravengard.management.item.ItemRegistry;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.persistence.PersistentDataType;
 
 public class StarterSlot {
-    private static final NamespacedKey ITEM_ID = new NamespacedKey("ravengard", "item_id");
     private final String id;
     private final ItemStack template;
 
@@ -21,14 +19,11 @@ public class StarterSlot {
     }
 
     public ItemStack create(World world) {
-        ItemStack item = template.clone();
-        item.editPersistentDataContainer(data -> data.set(ITEM_ID, PersistentDataType.STRING, id));
-        return item;
+        return ItemRegistry.create(id);
     }
 
     public static String idOf(ItemStack item) {
-        if (item == null || item.isEmpty()) return null;
-        return item.getPersistentDataContainer().get(ITEM_ID, PersistentDataType.STRING);
+        return ItemRegistry.idOf(item);
     }
 
     public final boolean matches(ItemStack item) {
