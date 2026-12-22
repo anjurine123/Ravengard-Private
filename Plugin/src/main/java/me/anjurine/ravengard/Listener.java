@@ -2,13 +2,14 @@ package me.anjurine.ravengard;
 
 import com.destroystokyo.paper.event.player.PlayerPostRespawnEvent;
 import com.destroystokyo.paper.event.server.ServerTickEndEvent;
+import me.anjurine.ravengard.management.Cooldown;
 import me.anjurine.ravengard.management.Hud;
 import me.anjurine.ravengard.management.status.Health;
 import me.anjurine.ravengard.management.status.Stamina;
-import net.kyori.adventure.util.Ticks;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.entity.EntityRegainHealthEvent;
@@ -17,16 +18,19 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.event.player.PlayerToggleSprintEvent;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.HashMap;
 import java.util.Map;
 
 public class Listener implements org.bukkit.event.Listener {
     private final Hud hud;
+    private final Cooldown cooldown;
     private final Map<Player, Stamina> staminaByPlayer = new HashMap<>();
 
-    public Listener(Hud hud) {
+    public Listener(Hud hud, Cooldown cooldown) {
         this.hud = hud;
+        this.cooldown = cooldown;
     }
 
     @EventHandler
@@ -50,6 +54,7 @@ public class Listener implements org.bukkit.event.Listener {
             player.setSaturation(0);
             Stamina.StaminaBar bar = stamina(player).tick();
             hud.update(player, bar);
+            cooldown.update(player);
         }
     }
 
