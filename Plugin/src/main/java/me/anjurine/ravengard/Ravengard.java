@@ -8,7 +8,7 @@ import me.anjurine.ravengard.util.LunarScoreboard;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.nio.file.Files;
+import java.nio.file.Path;
 
 public final class Ravengard extends JavaPlugin {
     private Listener listener;
@@ -17,8 +17,8 @@ public final class Ravengard extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        var items = getDataFolder().toPath().resolve("items.json");
-        if (Files.notExists(items)) saveResource("items.json", false);
+        Path items = getDataFolder().toPath().resolve("items.json");
+        saveResource("items.json", true);
         StarterKit.load(items);
 
         hud = new Hud();

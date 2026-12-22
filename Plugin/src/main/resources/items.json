@@ -55,6 +55,7 @@
       "tags": ["SWORD"],
       "damage": 25,
       "attackSpeed": 1.7,
+      "blockable": true,
       "classes": ["KNIGHT"]
     },
     "middle_compass": {

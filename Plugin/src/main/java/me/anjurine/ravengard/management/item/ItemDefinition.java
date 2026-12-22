@@ -1,10 +1,16 @@
 package me.anjurine.ravengard.management.item;
 
+import io.papermc.paper.datacomponent.item.BlocksAttacks;
 import io.papermc.paper.datacomponent.item.CustomModelData;
 import io.papermc.paper.datacomponent.item.Equippable;
 import io.papermc.paper.datacomponent.item.ItemAttributeModifiers;
 import io.papermc.paper.datacomponent.item.ItemLore;
 import io.papermc.paper.datacomponent.item.TooltipDisplay;
+import io.papermc.paper.datacomponent.item.blocksattacks.DamageReduction;
+import io.papermc.paper.datacomponent.item.blocksattacks.ItemDamageFunction;
+import io.papermc.paper.registry.RegistryAccess;
+import io.papermc.paper.registry.RegistryKey;
+import io.papermc.paper.registry.keys.tags.DamageTypeTagKeys;
 import me.anjurine.ravengard.management.status.Health;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
@@ -29,7 +35,7 @@ import static net.kyori.adventure.text.format.NamedTextColor.*;
 
 public record ItemDefinition(String material, String name, String color, boolean customName, String model,
                       String rarity, List<String> tags, List<String> classes, List<String> lore, String loreColor,
-                      Integer damage, Double attackSpeed, Integer defense, String modifierId,
+                      Integer damage, Double attackSpeed, Boolean blockable, Integer defense, String modifierId,
                       String equipment, String asset) {
     public static final String PACK = "hypixel_ravengard";
     private static final Key FONT = Key.key(PACK, "ravengard");
@@ -79,6 +85,10 @@ public record ItemDefinition(String material, String name, String color, boolean
             if (!lines.isEmpty()) lines.add(Component.empty());
             applyStats(item, modifierId == null ? id : modifierId, lines);
         }
+        if (blockable != null) {
+            if (blockable) applyBlocking(item);
+            else item.unsetData(BLOCKS_ATTACKS);
+        }
         if (classes != null && !classes.isEmpty()) {
             if (!lines.isEmpty()) lines.add(Component.empty());
             lines.add(badges(classes, badges));
@@ -115,6 +125,32 @@ public record ItemDefinition(String material, String name, String color, boolean
         }
         item.setData(ATTRIBUTE_MODIFIERS, attributes);
         item.setData(TOOLTIP_DISPLAY, TooltipDisplay.tooltipDisplay().addHiddenComponents(ATTRIBUTE_MODIFIERS));
+    }
+
+    private static void applyBlocking(ItemStack item) {
+        final float blockDelaySeconds = 0.25f;
+        final float horizontalBlockingAngle = 90f;
+        final float blockedFraction = 0.5f;
+        final float itemDamageThreshold = 3f;
+        var bypassedBy = RegistryAccess.registryAccess()
+                .getRegistry(RegistryKey.DAMAGE_TYPE)
+                .getTag(DamageTypeTagKeys.BYPASSES_SHIELD);
+        if (bypassedBy == null) throw new IllegalStateException("Missing damage type tag: bypasses_shield");
+        item.setData(BLOCKS_ATTACKS, BlocksAttacks.blocksAttacks()
+                .blockDelaySeconds(blockDelaySeconds)
+                .addDamageReduction(DamageReduction.damageReduction()
+                        .horizontalBlockingAngle(horizontalBlockingAngle)
+                        .base(blockedFraction)
+                        .factor(0f)
+                        .build())
+                .itemDamage(ItemDamageFunction.itemDamageFunction()
+                        .threshold(itemDamageThreshold)
+                        .base(0f)
+                        .factor(0f)
+                        .build())
+                .bypassedBy(bypassedBy)
+                .blockSound(Key.key(PACK, "feature.combat.block"))
+                .build());
     }
 
     private static AttributeModifier modifier(String id, double value, EquipmentSlotGroup slot) {
