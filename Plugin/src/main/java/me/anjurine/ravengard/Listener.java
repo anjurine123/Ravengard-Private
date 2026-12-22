@@ -8,6 +8,7 @@ import me.anjurine.ravengard.management.Cooldown;
 import me.anjurine.ravengard.management.Hud;
 import me.anjurine.ravengard.management.status.Health;
 import me.anjurine.ravengard.management.status.Stamina;
+import me.anjurine.ravengard.entity.prop.door.DoorConfig;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.attribute.Attribute;
@@ -19,8 +20,10 @@ import org.bukkit.event.entity.EntityRegainHealthEvent.RegainReason;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.event.player.PlayerToggleSprintEvent;
+import org.bukkit.event.world.WorldLoadEvent;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -28,19 +31,32 @@ import java.util.Map;
 public class Listener implements org.bukkit.event.Listener {
     private final Hud hud;
     private final Cooldown cooldown;
+    private final DoorConfig doors;
     private final Map<Player, Stamina> staminaByPlayer = new HashMap<>();
 
-    public Listener(Hud hud, Cooldown cooldown) {
+    public Listener(Hud hud, Cooldown cooldown, DoorConfig doors) {
         this.hud = hud;
         this.cooldown = cooldown;
+        this.doors = doors;
+    }
+
+    @EventHandler
+    public void onWorldLoad(WorldLoadEvent event) {
+        doors.ensureWorld(event.getWorld());
     }
 
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
+        doors.ensureWorld(player.getWorld());
         teleport(player, 5, 66, 0);
         look(player, 90, 0);
         hud.update(player, Stamina.StaminaBar.read(player));
+    }
+
+    @EventHandler
+    public void onWorldChange(PlayerChangedWorldEvent event) {
+        doors.ensureWorld(event.getPlayer().getWorld());
     }
 
     @EventHandler

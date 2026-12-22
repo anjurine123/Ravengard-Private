@@ -29,15 +29,16 @@ public final class Ravengard extends JavaPlugin {
         hud = new Hud();
         cooldown = new Cooldown(this);
         new LunarScoreboard(this).register();
-        listener = new Listener(hud, cooldown);
-        Bukkit.getPluginManager().registerEvents(listener, this);
-        Bukkit.getPluginManager().registerEvents(new LockedSlots(), this);
-
         entities = new EntityManager();
         Bukkit.getPluginManager().registerEvents(entities, this);
         saveResource("doors.json", true);
         doors = new DoorConfig(getDataFolder().toPath().resolve("doors.json"), entities);
         getLogger().info("Loaded " + doors.load() + " doors");
+
+        listener = new Listener(hud, cooldown, doors);
+        Bukkit.getPluginManager().registerEvents(listener, this);
+        Bukkit.getPluginManager().registerEvents(new LockedSlots(), this);
+
         var command = getCommand("ravengard");
         if (command != null) command.setExecutor(new RavengardCommand(entities, doors));
     }

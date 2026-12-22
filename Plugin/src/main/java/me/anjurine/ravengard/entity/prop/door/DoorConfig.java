@@ -11,7 +11,10 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 
 public final class DoorConfig {
     private record Config(List<DoorEntry> doors) {}
@@ -22,7 +25,7 @@ public final class DoorConfig {
 
     private final Path file;
     private final EntityManager entities;
-    private final List<Door> spawned = new ArrayList<>();
+    private final Map<Placement, Door> spawned = new HashMap<>();
 
     public DoorConfig(Path file, EntityManager entities) {
         this.file = file;
@@ -31,17 +34,36 @@ public final class DoorConfig {
 
     public int load() {
         List<Placement> placements = read();
-        for (Door door : spawned) {
-            entities.unregister(door);
-        }
+        spawned.values().forEach(entities::unregister);
         spawned.clear();
-        for (Placement placement : placements) {
-            World world = Bukkit.getWorld(placement.world);
-            if (world == null) continue;
-            Location block = new Location(world, placement.x, placement.y, placement.z);
-            spawned.add(Door.place(entities, placement.model, block, placement.yaw));
-        }
+        for (World world : Bukkit.getWorlds()) sync(world, placements);
         return spawned.size();
+    }
+
+    public void ensureWorld(World world) {
+        try {
+            sync(world, read());
+        } catch (RuntimeException e) {
+            Bukkit.getLogger().warning("Cannot reload doors for " + world.getName() + ": " + e.getMessage());
+        }
+    }
+
+    private void sync(World world, List<Placement> placements) {
+        var wanted = new LinkedHashSet<Placement>();
+        for (Placement placement : placements) {
+            if (Bukkit.getWorld(placement.world) == world) wanted.add(placement);
+        }
+        spawned.entrySet().removeIf(entry -> {
+            Door door = entry.getValue();
+            if (!door.isAlive()) return true;
+            if (door.world() != world || wanted.remove(entry.getKey())) return false;
+            entities.unregister(door);
+            return true;
+        });
+        for (Placement placement : wanted) {
+            Location block = new Location(world, placement.x, placement.y, placement.z);
+            spawned.put(placement, Door.place(entities, placement.model, block, placement.yaw));
+        }
     }
 
     private List<Placement> read() {

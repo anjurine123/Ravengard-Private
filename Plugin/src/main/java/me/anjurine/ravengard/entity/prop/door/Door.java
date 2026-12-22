@@ -3,6 +3,10 @@ package me.anjurine.ravengard.entity.prop.door;
 import me.anjurine.ravengard.entity.EntityManager;
 import me.anjurine.ravengard.entity.prop.AnimatedProp;
 import me.anjurine.ravengard.entity.prop.PropDisplay;
+import net.kyori.adventure.bossbar.BossBar;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextColor;
+import net.kyori.adventure.util.Ticks;
 import org.bukkit.Location;
 import org.bukkit.SoundCategory;
 import org.bukkit.entity.Interaction;
@@ -19,7 +23,6 @@ import java.util.List;
 
 public final class Door extends AnimatedProp {
     private static final String SOUND_PREFIX = "hypixel_ravengard:feature.door.";
-    private static final float OPEN_ANGLE = 90f;
 
     private final DoorModel model;
     private final float orientation;
@@ -28,6 +31,10 @@ public final class Door extends AnimatedProp {
     private ItemDisplay leftLeaf;
     private ItemDisplay rightLeaf;
     private ItemDisplay top;
+    private final List<BossBar> spacers = new ArrayList<>();
+    private BossBar progressBar;
+    private Player operator;
+    private int elapsed;
     private boolean open;
 
     private Door(EntityManager manager, DoorModel model, Location anchor, float orientation) {
@@ -86,9 +93,44 @@ public final class Door extends AnimatedProp {
 
     @Override
     public void onInteract(Player player, EquipmentSlot hand) {
-        playSound("interact");
-        if (isAnimating()) return;
+        if (operator != null || isAnimating()) return;
+        operator = player;
+        elapsed = 0;
 
+        // The cast shader keeps the vanilla title offset: row three is 3 + 2 * 19 - 26 = 15px below center.
+        final int rowsAbove = 2;
+        int occupied = 0;
+        for (BossBar ignored : player.activeBossBars()) occupied++;
+        for (int row = occupied; row < rowsAbove; row++) {
+            BossBar spacer = BossBar.bossBar(Component.empty(), 0f, BossBar.Color.WHITE, BossBar.Overlay.PROGRESS);
+            spacers.add(spacer);
+            player.showBossBar(spacer);
+        }
+
+        final TextColor castText = TextColor.color(0xFEFD02);
+        Component title = Component.text(open ? "Closing..." : "Opening...", castText);
+        progressBar = BossBar.bossBar(title, 0f, BossBar.Color.BLUE, BossBar.Overlay.PROGRESS);
+        player.showBossBar(progressBar);
+    }
+
+    double cancelDistance = 3.0;
+    int castTick = 2 * Ticks.TICKS_PER_SECOND;
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (operator == null) return;
+        Location operatorLocation = operator.getLocation();
+        double cancelDistanceSquared = cancelDistance * cancelDistance;
+        if (!operator.isOnline() || operator.isDead() || operator.getWorld() != world()
+                || operatorLocation.distanceSquared(anchor()) > cancelDistanceSquared) {
+            finishProgress();
+            return;
+        }
+        progressBar.progress((float) ++elapsed / castTick);
+        if (elapsed < castTick) return;
+
+        finishProgress();
         open = !open;
         if (open) {
             barrier().setEnabled(false);
@@ -97,17 +139,33 @@ public final class Door extends AnimatedProp {
             playSound("close");
         }
         updateHitboxes();
-        play(new SwingAnimation(this, open, model.animationTicks()));
+        applyPose(open);
+        play(new SwingAnimation(this, model.animationTicks()));
     }
 
-    void applyPose(boolean opening) {
-        float angle = opening ? OPEN_ANGLE : 0f;
+    private void finishProgress() {
+        if (operator == null) return;
+        operator.hideBossBar(progressBar);
+        spacers.forEach(operator::hideBossBar);
+        spacers.clear();
+        operator = null;
+        progressBar = null;
+    }
+
+    private void applyPose(boolean opening) {
+        float angle = opening ? 90f : 0f;
         setLeafRotation(leftLeaf, -angle);
         setLeafRotation(rightLeaf, angle);
     }
 
     void animationFinished() {
         if (!open) barrier().setEnabled(true);
+    }
+
+    @Override
+    protected void destroy() {
+        finishProgress();
+        super.destroy();
     }
 
     private void configureLeaf(ItemDisplay display, float yaw) {
