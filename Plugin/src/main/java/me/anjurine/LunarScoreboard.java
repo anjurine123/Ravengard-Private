@@ -36,7 +36,6 @@ final class LunarScoreboard implements org.bukkit.event.Listener {
 
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
-        // Modern clients can register channels during the configuration phase.
         send(event.getPlayer(), DISABLE);
     }
 
@@ -49,22 +48,18 @@ final class LunarScoreboard implements org.bukkit.event.Listener {
 
     @EventHandler
     public void onDisable(PluginDisableEvent event) {
-        // Apollo resets on disconnect. For a live disable, send the reset before
-        // Paper marks the plugin disabled and rejects outgoing plugin messages.
         if (event.getPlugin() == plugin) {
             Bukkit.getOnlinePlayers().forEach(player -> send(player, RESET));
         }
     }
 
     private void send(Player player, byte[] message) {
-        // Paper silently drops messages until the client registers apollo:json.
         if (player.getListeningPluginChannels().containsAll(CHANNELS)) {
             player.sendPluginMessage(plugin, JSON_CHANNEL, message);
         }
     }
 
     private static byte[] scoreboardOverride(Boolean enabled) {
-        // JSON null removes the override, preserving a player's own disabled setting.
         return """
                 {
                   "@type": "type.googleapis.com/lunarclient.apollo.configurable.v1.OverrideConfigurableSettingsMessage",

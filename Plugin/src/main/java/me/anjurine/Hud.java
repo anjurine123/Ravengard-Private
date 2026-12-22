@@ -3,7 +3,6 @@ package me.anjurine;
 import io.papermc.paper.scoreboard.numbers.NumberFormat;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
-import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Player;
 import org.bukkit.scoreboard.Criteria;
 import org.bukkit.scoreboard.DisplaySlot;
@@ -18,15 +17,10 @@ import java.util.UUID;
 final class Hud {
     private static final String OBJECTIVE_NAME = "rg_hud";
     private static final int SIDEBAR_ROWS = 15;
-    private static final int HEALTH_SCALE = 5;
 
     private final Map<UUID, PlayerHud> huds = new HashMap<>();
 
-    void setup(Player player) {
-        if (huds.containsKey(player.getUniqueId())) {
-            return;
-        }
-
+    private void setup(Player player, Stamina.StaminaBar stamina) {
         Scoreboard board = Bukkit.getScoreboardManager().getNewScoreboard();
         Objective objective = board.registerNewObjective(OBJECTIVE_NAME, Criteria.DUMMY, Component.empty());
         objective.setDisplaySlot(DisplaySlot.SIDEBAR);
@@ -42,7 +36,7 @@ final class Hud {
         Score hudScore = objective.getScore("rg0");
         hudScore.setScore(1);
         PlayerHud hud = new PlayerHud(hudScore);
-        refresh(player, hud);
+        refresh(player, hud, stamina);
         huds.put(player.getUniqueId(), hud);
         player.setScoreboard(board);
     }
@@ -54,19 +48,12 @@ final class Hud {
         }
     }
 
-    void update(Player player) {
+    void update(Player player, Stamina.StaminaBar stamina) {
         PlayerHud hud = huds.get(player.getUniqueId());
-        if (hud != null) {
-            refresh(player, hud);
-        }
-    }
-
-    void updateAll() {
-        for (Player player : Bukkit.getOnlinePlayers()) {
-            if (!huds.containsKey(player.getUniqueId())) {
-                setup(player);
-            }
-            update(player);
+        if (hud == null) {
+            setup(player, stamina);
+        } else {
+            refresh(player, hud, stamina);
         }
     }
 
@@ -79,22 +66,12 @@ final class Hud {
         huds.clear();
     }
 
-    private void refresh(Player player, PlayerHud hud) {
-        double maxHealthValue = 20.0;
-        var maxHealthAttribute = player.getAttribute(Attribute.MAX_HEALTH);
-        if (maxHealthAttribute != null) {
-            maxHealthValue = maxHealthAttribute.getValue();
-        }
-
-        int maxHealth = (int) Math.round(maxHealthValue * HEALTH_SCALE);
-        int health = (int) Math.round(player.getHealth() * HEALTH_SCALE);
-        health = Math.max(0, Math.min(maxHealth, health));
-
-        int maxStamina = (int) Math.round(Stamina.maxAttribute(player).getValue());
-        int stamina = Math.clamp(Math.round(player.getExp() * maxStamina), 0, maxStamina);
+    private void refresh(Player player, PlayerHud hud, Stamina.StaminaBar stamina) {
+        int maxHealth = Health.points(Health.maximum(player));
+        int health = Math.clamp(Health.points(player.getHealth()), 0, maxHealth);
 
         String healthText = health + "/" + maxHealth;
-        String staminaText = stamina + "/" + maxStamina;
+        String staminaText = (int) Math.ceil(stamina.current()) + "/" + stamina.maximum();
         if (healthText.equals(hud.lastHealthText) && staminaText.equals(hud.lastStaminaText)) {
             return;
         }

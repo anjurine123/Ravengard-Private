@@ -8,8 +8,6 @@ import net.kyori.adventure.text.format.TextColor;
 final class HudLabels {
     private static final TextColor HEALTH = TextColor.color(0xFEFD04);
     private static final TextColor STAMINA = TextColor.color(0xFEFD06);
-    private static final int RIGHT_EDGE_X = 89;
-    private static final int SHADER_ORIGIN_X = 89;
 
     private static final Style SHIFT_STYLE = Style.empty().font(Key.key("hypixel_ravengard", "ravengard"));
     private static final Component TO_CANVAS = glyph(0xCE000);
@@ -21,7 +19,10 @@ final class HudLabels {
     static Component render(String health, String stamina) {
         // The canvas glyphs shift the cursor 99,999px left and back. The shader
         // selects the row by color, with both X coordinates relative to screen center.
-        int rightOffset = RIGHT_EDGE_X - SHADER_ORIGIN_X;
+        final int rightEdgeX = 89;
+        final int shaderOriginX = 89;
+        final int rightOffset = rightEdgeX - shaderOriginX;
+
         return Component.text()
                 .append(TO_CANVAS)
                 .append(shift(rightOffset - width(health)))
