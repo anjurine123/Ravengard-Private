@@ -9,16 +9,23 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 
 public class Listener implements org.bukkit.event.Listener {
-    private int currentHealth = 91;
-    private int maxHealth = 200;
-    private int currentStamnia = 100;
-    private int maxStamnia = 78;
+    private final Hud hud;
+
+    public Listener(Hud hud) {
+        this.hud = hud;
+    }
 
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
         teleport(player, 5, 66, 0);
         look(player, 90, 0);
+        hud.setup(player);
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        hud.remove(event.getPlayer());
     }
 
     @EventHandler
@@ -28,8 +35,9 @@ public class Listener implements org.bukkit.event.Listener {
         player.setHealth(40);
         player.setFoodLevel(20);
         player.setSaturation(20);
-        player.setExp(1.0f);
+        Stamina.refill(player);
         player.setLevel(0);
+        hud.update(player);
     }
 
     private void teleport(Player player, int x, int y, int z) {
