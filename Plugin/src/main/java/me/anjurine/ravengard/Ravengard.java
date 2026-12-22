@@ -1,5 +1,7 @@
 package me.anjurine.ravengard;
 
+import me.anjurine.ravengard.command.RavengardCommand;
+import me.anjurine.ravengard.entity.EntityManager;
 import me.anjurine.ravengard.management.item.LockedSlots;
 import me.anjurine.ravengard.management.item.kits.StarterKit;
 import me.anjurine.ravengard.management.Cooldown;
@@ -14,6 +16,7 @@ public final class Ravengard extends JavaPlugin {
     private Listener listener;
     private Cooldown cooldown;
     private Hud hud;
+    private EntityManager entities;
 
     @Override
     public void onEnable() {
@@ -27,10 +30,18 @@ public final class Ravengard extends JavaPlugin {
         listener = new Listener(hud, cooldown);
         Bukkit.getPluginManager().registerEvents(listener, this);
         Bukkit.getPluginManager().registerEvents(new LockedSlots(), this);
+
+        entities = new EntityManager();
+        Bukkit.getPluginManager().registerEvents(entities, this);
+        var command = getCommand("ravengard");
+        if (command != null) command.setExecutor(new RavengardCommand(entities));
     }
 
     @Override
     public void onDisable() {
+        if (entities != null) {
+            entities.clear();
+        }
         if (listener != null) {
             listener.shutdown();
         }

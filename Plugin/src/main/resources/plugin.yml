@@ -4,3 +4,13 @@ version: '${version}'
 main: me.anjurine.ravengard.Ravengard
 api-version: '26.2'
 load: POSTWORLD
+
+commands:
+  ravengard:
+    description: Manage Ravengard props and entities.
+    usage: /ravengard door <model> [yaw]|clear|list
+    permission: ravengard.admin
+
+permissions:
+  ravengard.admin:
+    default: op

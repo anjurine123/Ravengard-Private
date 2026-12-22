@@ -1,0 +1,73 @@
+package me.anjurine.ravengard.entity;
+
+import org.bukkit.Location;
+import org.bukkit.World;
+import org.bukkit.entity.Entity;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+
+public abstract class RavengardEntity {
+    private final EntityManager manager;
+    private final Location anchor;
+    private final List<Entity> handles = new ArrayList<>();
+    private boolean alive;
+
+    protected RavengardEntity(EntityManager manager, Location anchor) {
+        this.manager = manager;
+        this.anchor = anchor.clone();
+    }
+
+    public Location anchor() {
+        return anchor.clone();
+    }
+
+    public World world() {
+        return anchor.getWorld();
+    }
+
+    public boolean isAlive() {
+        return alive;
+    }
+
+    final void spawn() {
+        if (alive) return;
+        alive = true;
+        create();
+    }
+
+    final void despawn() {
+        if (!alive) return;
+        alive = false;
+        destroy();
+        manager.unbind(handles);
+        for (Entity handle : handles) {
+            if (handle.isValid()) handle.remove();
+        }
+        handles.clear();
+    }
+
+    protected abstract void create();
+
+    protected void destroy() {}
+
+    public void tick() {}
+
+    boolean handlesValid() {
+        for (Entity handle : handles) {
+            if (!handle.isValid()) return false;
+        }
+        return true;
+    }
+
+    protected final <T extends Entity> T spawn(Location location, Class<T> type, Consumer<T> setup) {
+        T entity = location.getWorld().spawn(location, type, handle -> {
+            handle.setPersistent(false);
+            setup.accept(handle);
+        });
+        handles.add(entity);
+        manager.bind(entity, this);
+        return entity;
+    }
+}
