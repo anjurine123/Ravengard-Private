@@ -4,7 +4,7 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Player;
 
 public final class Health {
-    private static final int HEALTH_SCALE = 5;
+    public static final int HEALTH_SCALE = 5;
 
     private Health() {}
 
@@ -15,14 +15,5 @@ public final class Health {
     public static double maximum(Player player) {
         var attribute = player.getAttribute(Attribute.MAX_HEALTH);
         return attribute == null ? 20.0 : attribute.getValue();
-    }
-
-    public static void regenerate(Player player) {
-        if (player.isDead() || player.getHealth() >= maximum(player)) {
-            return;
-        }
-
-        final double regenPerSecond = 1.0;
-        player.heal(regenPerSecond / HEALTH_SCALE);
     }
 }

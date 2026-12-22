@@ -45,11 +45,9 @@ public class Listener implements org.bukkit.event.Listener {
 
     @EventHandler
     public void onTick(ServerTickEndEvent event) {
-        boolean regenHealth = event.getTickNumber() % Ticks.TICKS_PER_SECOND == 0;
         for (Player player : Bukkit.getOnlinePlayers()) {
-            if (regenHealth) {
-                Health.regenerate(player);
-            }
+            player.setFoodLevel(20);
+            player.setSaturation(0);
             Stamina.StaminaBar bar = stamina(player).tick();
             hud.update(player, bar);
         }
@@ -59,7 +57,7 @@ public class Listener implements org.bukkit.event.Listener {
     public void onRegainHealth(EntityRegainHealthEvent event) {
         RegainReason reason = event.getRegainReason();
         if (event.getEntity() instanceof Player && (reason == RegainReason.REGEN || reason == RegainReason.SATIATED)) {
-            event.setCancelled(true);
+            event.setAmount(1f / Health.HEALTH_SCALE);
         }
     }
 
@@ -81,8 +79,6 @@ public class Listener implements org.bukkit.event.Listener {
         Player player = event.getPlayer();
         player.getAttribute(Attribute.MAX_HEALTH).setBaseValue(40);
         player.setHealth(40);
-        player.setFoodLevel(20);
-        player.setSaturation(20);
         stamina(player).refill();
         player.setLevel(0);
         hud.update(player, Stamina.StaminaBar.read(player));
