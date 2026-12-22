@@ -1,0 +1,113 @@
+{
+  "badges": {
+    "COMMON": "\uE203",
+    "UNCOMMON": "\uE21C",
+    "RARE": "\uE218",
+    "EPIC": "\uE208",
+    "LEGENDARY": "\uE211",
+    "SWORD": "\uE21A",
+    "HELMET": "\uE20F",
+    "COSMETIC": "\uF280",
+    "CHESTPLATE": "\uE202",
+    "LEGGINGS": "\uE212",
+    "BOOTS": "\uE209",
+    "WARRIOR": "\uE21E",
+    "SHAMAN": "\uF27A",
+    "ASSASSIN": "\uE200",
+    "SORCERER": "\uF23D",
+    "KNIGHT": "\uE210",
+    "HUNTER": "\uE221"
+  },
+  "items": {
+    "neck_slot": {
+      "material": "white_stained_glass_pane",
+      "name": "Neck Slot",
+      "model": "gui/sprites/container/slot/slot_brown_necklace",
+      "lore": ["Place a compatible item into", "this slot to equip it."],
+      "loreColor": "#555555"
+    },
+    "earring_slot": {
+      "material": "white_stained_glass_pane",
+      "name": "Earring Slot",
+      "model": "gui/sprites/container/slot/slot_brown_earring",
+      "lore": ["Place a compatible item into", "this slot to equip it."],
+      "loreColor": "#555555"
+    },
+    "belt_slot": {
+      "material": "white_stained_glass_pane",
+      "name": "Belt Slot",
+      "model": "gui/sprites/container/slot/slot_brown_belt",
+      "lore": ["Place a compatible item into", "this slot to equip it."],
+      "loreColor": "#555555"
+    },
+    "ring_slot": {
+      "material": "white_stained_glass_pane",
+      "name": "Ring Slot",
+      "model": "gui/sprites/container/slot/slot_brown_ring",
+      "lore": ["Place a compatible item into", "this slot to equip it."],
+      "loreColor": "#555555"
+    },
+    "rusty_sword": {
+      "material": "stick",
+      "name": "Rusty Sword",
+      "model": "item/weapons/swords/rusty/rusty_sword",
+      "rarity": "COMMON",
+      "tags": ["SWORD"],
+      "damage": 25,
+      "attackSpeed": 1.7,
+      "classes": ["KNIGHT"]
+    },
+    "middle_compass": {
+      "material": "compass",
+      "name": "Middle Compass",
+      "color": "#FF5555",
+      "customName": true,
+      "lore": ["Targets the middle of the map."]
+    },
+    "raven_hat": {
+      "material": "paper",
+      "name": "Raven Hat",
+      "color": "#FF7700",
+      "model": "item/cosmetics/helmets/rewards/playtest/raven/raven_hat",
+      "equipment": "HEAD",
+      "rarity": "LEGENDARY",
+      "tags": ["HELMET", "COSMETIC"]
+    },
+    "tunic": {
+      "material": "leather_chestplate",
+      "name": "Tunic",
+      "model": "item/armor/starter/chestplate/tunic",
+      "equipment": "CHEST",
+      "asset": "knight_starter",
+      "rarity": "COMMON",
+      "tags": ["CHESTPLATE"],
+      "defense": 5,
+      "modifierId": "chestplate/tunic",
+      "classes": ["KNIGHT", "SORCERER"]
+    },
+    "reinforced_pants": {
+      "material": "leather_leggings",
+      "name": "Reinforced Pants",
+      "model": "item/armor/starter/leggings/reinforced_pants",
+      "equipment": "LEGS",
+      "asset": "knight_starter",
+      "rarity": "COMMON",
+      "tags": ["LEGGINGS"],
+      "defense": 9,
+      "modifierId": "leggings/reinforced_pants",
+      "classes": ["KNIGHT"]
+    },
+    "old_boots": {
+      "material": "leather_boots",
+      "name": "Old Boots",
+      "model": "item/armor/starter/boots/old_boots",
+      "equipment": "FEET",
+      "asset": "starter",
+      "rarity": "COMMON",
+      "tags": ["BOOTS"],
+      "defense": 1,
+      "modifierId": "boots/old_boots",
+      "classes": ["WARRIOR", "SHAMAN", "ASSASSIN", "SORCERER", "KNIGHT", "HUNTER"]
+    }
+  }
+}

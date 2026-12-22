@@ -1,10 +1,6 @@
 package me.anjurine.ravengard.item;
 
-import io.papermc.paper.datacomponent.item.ItemLore;
 import net.kyori.adventure.key.Key;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.TextDecoration;
-import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
@@ -13,25 +9,21 @@ import org.bukkit.event.inventory.InventoryCreativeEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 
-import java.util.List;
-
-import static io.papermc.paper.datacomponent.DataComponentTypes.*;
-import static net.kyori.adventure.text.format.NamedTextColor.DARK_GRAY;
-import static net.kyori.adventure.text.format.NamedTextColor.WHITE;
+import static io.papermc.paper.datacomponent.DataComponentTypes.ITEM_MODEL;
 
 final class AccessorySlot extends LockedSlot {
-    private static final String PACK = "hypixel_ravengard";
     private final String modelPrefix;
 
-    AccessorySlot(String name, String icon, String folder) {
-        super(placeholder(name, icon));
+    AccessorySlot(String id, ItemStack template, String folder) {
+        super(id, template);
+        if (folder == null || folder.isBlank()) throw new IllegalArgumentException("Missing accepts");
         modelPrefix = "item/accessories/" + folder + "/";
     }
 
     private boolean accepts(ItemStack item) {
         if (item == null || item.isEmpty()) return false;
         Key model = item.getData(ITEM_MODEL);
-        return model != null && model.namespace().equals(PACK)
+        return model != null && model.namespace().equals(ItemDefinition.PACK)
                 && model.value().startsWith(modelPrefix) && !model.value().endsWith("_greyed");
     }
 
@@ -82,14 +74,4 @@ final class AccessorySlot extends LockedSlot {
         event.setCancelled(true);
     }
 
-    private static ItemStack placeholder(String name, String model) {
-        ItemStack item = ItemStack.of(Material.WHITE_STAINED_GLASS_PANE);
-        item.setData(ITEM_NAME, Component.text(name + " Slot", WHITE));
-        item.setData(ITEM_MODEL, Key.key(PACK, "gui/sprites/container/slot/slot_brown_" + model));
-        item.setData(LORE, ItemLore.lore(List.of(
-                Component.text("Place a compatible item into", DARK_GRAY).decoration(TextDecoration.ITALIC, false),
-                Component.text("this slot to equip it.", DARK_GRAY).decoration(TextDecoration.ITALIC, false))));
-        item.setData(MAX_STACK_SIZE, 1);
-        return item;
-    }
 }

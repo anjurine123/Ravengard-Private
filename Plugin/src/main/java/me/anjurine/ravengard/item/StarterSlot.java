@@ -1,21 +1,40 @@
 package me.anjurine.ravengard.item;
 
+import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataType;
 
 class StarterSlot {
+    private static final NamespacedKey ITEM_ID = new NamespacedKey("ravengard", "item_id");
+    private final String id;
     protected final ItemStack template;
 
-    StarterSlot(ItemStack template) {
+    StarterSlot(String id, ItemStack template) {
+        this.id = id;
         this.template = template;
     }
 
     ItemStack create(World world) {
-        return template.clone();
+        ItemStack item = template.clone();
+        item.editPersistentDataContainer(data -> data.set(ITEM_ID, PersistentDataType.STRING, id));
+        return item;
     }
 
-    boolean matches(ItemStack item) {
+    static String idOf(ItemStack item) {
+        if (item == null || item.isEmpty()) return null;
+        return item.getPersistentDataContainer().get(ITEM_ID, PersistentDataType.STRING);
+    }
+
+    final boolean matches(ItemStack item) {
+        if (item == null || item.isEmpty()) return false;
+        String itemId = idOf(item);
+        return itemId == null ? matchesLegacy(item) : id.equals(itemId);
+    }
+
+    // Items issued before JSON registration have no persistent ID.
+    boolean matchesLegacy(ItemStack item) {
         return template.equals(item);
     }
 

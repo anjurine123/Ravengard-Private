@@ -5,8 +5,8 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 
 class LockedSlot extends StarterSlot {
-    LockedSlot(ItemStack template) {
-        super(template);
+    LockedSlot(String id, ItemStack template) {
+        super(id, template);
     }
 
     void handleClick(InventoryClickEvent event, PlayerInventory inventory) {
