@@ -73,13 +73,13 @@ public final class Door extends AnimatedProp {
 
     @Override
     protected void createContents() {
-        float leftYaw = 90f + orientation;
+        float leftYaw = 90f - orientation;
         leftLeaf = spawn(displayLocation(0, -1), ItemDisplay.class,
                 entity -> configureLeaf(entity, leftYaw));
         rightLeaf = spawn(displayLocation(0, 1), ItemDisplay.class,
-                entity -> configureLeaf(entity, orientation - 90f));
+                entity -> configureLeaf(entity, -90f - orientation));
         top = spawn(displayLocation(0, -0.5), ItemDisplay.class,
-                entity -> configureTop(entity, 270f + orientation));
+                entity -> configureTop(entity, 270f - orientation));
         applyPose(open);
         barrier().setEnabled(!open);
     }

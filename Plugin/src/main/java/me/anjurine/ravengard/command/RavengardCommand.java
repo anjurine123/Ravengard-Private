@@ -3,6 +3,7 @@ package me.anjurine.ravengard.command;
 import me.anjurine.ravengard.entity.EntityManager;
 import me.anjurine.ravengard.entity.RavengardEntity;
 import me.anjurine.ravengard.entity.prop.door.Door;
+import me.anjurine.ravengard.entity.prop.door.DoorConfig;
 import me.anjurine.ravengard.entity.prop.door.DoorModel;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -20,21 +21,24 @@ import java.util.Locale;
 
 public final class RavengardCommand implements TabExecutor {
     private final EntityManager entities;
+    private final DoorConfig doors;
 
-    public RavengardCommand(EntityManager entities) {
+    public RavengardCommand(EntityManager entities, DoorConfig doors) {
         this.entities = entities;
+        this.doors = doors;
     }
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (args.length == 0) {
-            sender.sendMessage(Component.text("/" + label + " door <model> [yaw] | clear | list", NamedTextColor.YELLOW));
+            sender.sendMessage(Component.text("/" + label + " door <model> [yaw] | clear | list | reload", NamedTextColor.YELLOW));
             return true;
         }
         return switch (args[0].toLowerCase(Locale.ROOT)) {
             case "door" -> placeDoor(sender, args);
             case "clear" -> clear(sender);
             case "list" -> list(sender);
+            case "reload" -> reload(sender);
             default -> {
                 sender.sendMessage(Component.text("Unknown subcommand: " + args[0], NamedTextColor.RED));
                 yield true;
@@ -101,10 +105,20 @@ public final class RavengardCommand implements TabExecutor {
         return true;
     }
 
+    private boolean reload(CommandSender sender) {
+        try {
+            int count = doors.load();
+            sender.sendMessage(Component.text("Reloaded " + count + " doors.", NamedTextColor.GREEN));
+        } catch (RuntimeException e) {
+            sender.sendMessage(Component.text("Cannot reload doors: " + e.getMessage(), NamedTextColor.RED));
+        }
+        return true;
+    }
+
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (args.length == 1) {
-            return filter(List.of("door", "clear", "list"), args[0]);
+            return filter(List.of("door", "clear", "list", "reload"), args[0]);
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("door")) {
             return filter(Arrays.stream(DoorModel.values()).map(DoorModel::id).toList(), args[1]);
