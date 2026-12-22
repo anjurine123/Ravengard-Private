@@ -1,4 +1,4 @@
-package me.anjurine.ravengard.item;
+package me.anjurine.ravengard.management.item;
 
 import io.papermc.paper.datacomponent.item.CustomModelData;
 import io.papermc.paper.datacomponent.item.Equippable;
@@ -27,14 +27,14 @@ import java.util.Map;
 import static io.papermc.paper.datacomponent.DataComponentTypes.*;
 import static net.kyori.adventure.text.format.NamedTextColor.*;
 
-record ItemDefinition(String material, String name, String color, boolean customName, String model,
+public record ItemDefinition(String material, String name, String color, boolean customName, String model,
                       String rarity, List<String> tags, List<String> classes, List<String> lore, String loreColor,
                       Integer damage, Double attackSpeed, Integer defense, String modifierId,
                       String equipment, String asset) {
-    static final String PACK = "hypixel_ravengard";
+    public static final String PACK = "hypixel_ravengard";
     private static final Key FONT = Key.key(PACK, "ravengard");
 
-    ItemStack build(String id, Map<String, String> badges) {
+    public ItemStack build(String id, Map<String, String> badges) {
         if (name == null || name.isBlank()) throw new IllegalArgumentException("Missing name");
         if (material == null) throw new IllegalArgumentException("Missing material");
         Material base = Material.matchMaterial(material);

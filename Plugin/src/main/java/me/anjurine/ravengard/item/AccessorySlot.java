@@ -1,5 +1,6 @@
 package me.anjurine.ravengard.item;
 
+import me.anjurine.ravengard.management.item.ItemDefinition;
 import net.kyori.adventure.key.Key;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
@@ -11,10 +12,10 @@ import org.bukkit.inventory.PlayerInventory;
 
 import static io.papermc.paper.datacomponent.DataComponentTypes.ITEM_MODEL;
 
-final class AccessorySlot extends LockedSlot {
+public final class AccessorySlot extends LockedSlot {
     private final String modelPrefix;
 
-    AccessorySlot(String id, ItemStack template, String folder) {
+    public AccessorySlot(String id, ItemStack template, String folder) {
         super(id, template);
         if (folder == null || folder.isBlank()) throw new IllegalArgumentException("Missing accepts");
         modelPrefix = "item/accessories/" + folder + "/";
@@ -33,12 +34,12 @@ final class AccessorySlot extends LockedSlot {
     }
 
     @Override
-    void place(Player player, int index, World world) {
+    public void place(Player player, int index, World world) {
         if (!accepts(player.getInventory().getItem(index))) super.place(player, index, world);
     }
 
     @Override
-    void handleClick(InventoryClickEvent event, PlayerInventory inventory) {
+    public void handleClick(InventoryClickEvent event, PlayerInventory inventory) {
         ItemStack cursor = event.getCursor();
         ItemStack current = event.getCurrentItem();
         boolean vacant = current == null || current.isEmpty() || matches(current);

@@ -6,39 +6,43 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 
-class StarterSlot {
+public class StarterSlot {
     private static final NamespacedKey ITEM_ID = new NamespacedKey("ravengard", "item_id");
     private final String id;
-    protected final ItemStack template;
+    private final ItemStack template;
 
-    StarterSlot(String id, ItemStack template) {
+    public StarterSlot(String id, ItemStack template) {
         this.id = id;
         this.template = template;
     }
 
-    ItemStack create(World world) {
+    public ItemStack getTemplate() {
+        return template;
+    }
+
+    public ItemStack create(World world) {
         ItemStack item = template.clone();
         item.editPersistentDataContainer(data -> data.set(ITEM_ID, PersistentDataType.STRING, id));
         return item;
     }
 
-    static String idOf(ItemStack item) {
+    public static String idOf(ItemStack item) {
         if (item == null || item.isEmpty()) return null;
         return item.getPersistentDataContainer().get(ITEM_ID, PersistentDataType.STRING);
     }
 
-    final boolean matches(ItemStack item) {
+    public final boolean matches(ItemStack item) {
         if (item == null || item.isEmpty()) return false;
         String itemId = idOf(item);
         return itemId == null ? matchesLegacy(item) : id.equals(itemId);
     }
 
     // Items issued before JSON registration have no persistent ID.
-    boolean matchesLegacy(ItemStack item) {
+    public boolean matchesLegacy(ItemStack item) {
         return template.equals(item);
     }
 
-    void place(Player player, int index, World world) {
+    public void place(Player player, int index, World world) {
         var inventory = player.getInventory();
         ItemStack previous = inventory.getItem(index);
         ItemStack item = create(world);

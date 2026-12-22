@@ -12,10 +12,10 @@ import java.util.Set;
 import static io.papermc.paper.datacomponent.DataComponentTypes.*;
 import static net.kyori.adventure.text.format.NamedTextColor.RED;
 
-final class CompassSlot extends LockedSlot {
+public final class CompassSlot extends LockedSlot {
     private final int targetX, targetZ;
 
-    CompassSlot(String id, ItemStack template, int targetX, int targetZ) {
+    public CompassSlot(String id, ItemStack template, int targetX, int targetZ) {
         super(id, template);
         if (template.getType() != Material.COMPASS) throw new IllegalArgumentException("Expected compass material");
         this.targetX = targetX;
@@ -23,7 +23,7 @@ final class CompassSlot extends LockedSlot {
     }
 
     @Override
-    ItemStack create(World world) {
+    public ItemStack create(World world) {
         ItemStack compass = super.create(world);
         Location center = new Location(world, targetX, world.getSeaLevel(), targetZ);
         compass.setData(LODESTONE_TRACKER, LodestoneTracker.lodestoneTracker(center, false));
@@ -31,12 +31,12 @@ final class CompassSlot extends LockedSlot {
     }
 
     @Override
-    boolean matchesLegacy(ItemStack item) {
+    public boolean matchesLegacy(ItemStack item) {
         if (item.getType() != Material.COMPASS) return false;
         // Upgrade existing kit compasses that only had ITEM_NAME.
         if (!item.hasData(CUSTOM_NAME) && Component.text("Middle Compass", RED).equals(item.getData(ITEM_NAME))) {
-            return template.matchesWithoutData(item, Set.of(LODESTONE_TRACKER, ITEM_NAME, CUSTOM_NAME));
+            return getTemplate().matchesWithoutData(item, Set.of(LODESTONE_TRACKER, ITEM_NAME, CUSTOM_NAME));
         }
-        return template.matchesWithoutData(item, Set.of(LODESTONE_TRACKER));
+        return getTemplate().matchesWithoutData(item, Set.of(LODESTONE_TRACKER));
     }
 }

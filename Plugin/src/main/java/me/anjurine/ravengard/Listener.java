@@ -3,7 +3,7 @@ package me.anjurine.ravengard;
 import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
 import com.destroystokyo.paper.event.player.PlayerPostRespawnEvent;
 import com.destroystokyo.paper.event.server.ServerTickEndEvent;
-import me.anjurine.ravengard.item.StarterKit;
+import me.anjurine.ravengard.management.item.kits.StarterKit;
 import me.anjurine.ravengard.management.Cooldown;
 import me.anjurine.ravengard.management.Hud;
 import me.anjurine.ravengard.management.status.Health;

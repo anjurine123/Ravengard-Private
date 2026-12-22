@@ -1,7 +1,7 @@
 package me.anjurine.ravengard;
 
-import me.anjurine.ravengard.item.LockedSlots;
-import me.anjurine.ravengard.item.StarterKit;
+import me.anjurine.ravengard.management.item.LockedSlots;
+import me.anjurine.ravengard.management.item.kits.StarterKit;
 import me.anjurine.ravengard.management.Cooldown;
 import me.anjurine.ravengard.management.Hud;
 import me.anjurine.ravengard.util.LunarScoreboard;

@@ -1,8 +1,9 @@
-package me.anjurine.ravengard.item;
+package me.anjurine.ravengard.management.item;
 
 import io.papermc.paper.event.player.PlayerInventorySlotChangeEvent;
 import io.papermc.paper.event.player.PlayerPickItemEvent;
 import io.papermc.paper.event.player.PlayerSwapWithEquipmentSlotEvent;
+import me.anjurine.ravengard.item.LockedSlot;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
@@ -17,8 +18,8 @@ import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.PlayerInventory;
 
-import static me.anjurine.ravengard.item.StarterKit.isLockedItem;
-import static me.anjurine.ravengard.item.StarterKit.lockedSlot;
+import static me.anjurine.ravengard.management.item.kits.StarterKit.isLockedItem;
+import static me.anjurine.ravengard.management.item.kits.StarterKit.lockedSlot;
 
 public final class LockedSlots implements Listener {
     private static boolean isLocked(int slot) {

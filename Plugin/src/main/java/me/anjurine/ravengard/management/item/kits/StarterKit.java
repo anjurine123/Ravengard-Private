@@ -1,5 +1,7 @@
-package me.anjurine.ravengard.item;
+package me.anjurine.ravengard.management.item.kits;
 
+import me.anjurine.ravengard.item.*;
+import me.anjurine.ravengard.management.item.ItemRegistry;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -43,7 +45,7 @@ public final class StarterKit {
         StarterSlot existing = items.get(id);
         if (existing == null) throw new IllegalArgumentException("Unknown item: " + id);
         if (index < 0 || index > 40) throw new IllegalArgumentException("Invalid slot: " + index);
-        StarterSlot slot = factory.apply(id, existing.template);
+        StarterSlot slot = factory.apply(id, existing.getTemplate());
         if (slots.put(index, slot) != null) throw new IllegalArgumentException("Duplicate slot: " + index);
         items.put(id, slot);
     }
@@ -67,11 +69,11 @@ public final class StarterKit {
         return null;
     }
 
-    static LockedSlot lockedSlot(int index) {
+    public static LockedSlot lockedSlot(int index) {
         return slots.get(index) instanceof LockedSlot slot ? slot : null;
     }
 
-    static boolean isLockedItem(ItemStack item) {
+    public static boolean isLockedItem(ItemStack item) {
         return find(item) instanceof LockedSlot;
     }
 

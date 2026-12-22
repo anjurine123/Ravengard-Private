@@ -1,4 +1,4 @@
-package me.anjurine.ravengard.item;
+package me.anjurine.ravengard.management.item;
 
 import com.google.gson.GsonBuilder;
 import com.google.gson.Strictness;
@@ -11,14 +11,14 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 
-final class ItemRegistry {
+public final class ItemRegistry {
     private record Config(Map<String, String> badges, Map<String, ItemDefinition> items) {}
 
     private static Map<String, ItemStack> items = Map.of();
 
     private ItemRegistry() {}
 
-    static void load(Path file) {
+    public static void load(Path file) {
         Config config;
         try (var reader = Files.newBufferedReader(file)) {
             config = new GsonBuilder().setStrictness(Strictness.STRICT).create().fromJson(reader, Config.class);
@@ -42,11 +42,11 @@ final class ItemRegistry {
         items = registered;
     }
 
-    static Set<String> ids() {
+    public static Set<String> ids() {
         return items.keySet();
     }
 
-    static ItemStack get(String id) {
+    public static ItemStack get(String id) {
         ItemStack item = items.get(id);
         if (item == null) throw new IllegalArgumentException("Unknown item: " + id);
         return item;
