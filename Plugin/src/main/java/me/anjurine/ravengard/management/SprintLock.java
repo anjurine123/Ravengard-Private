@@ -1,15 +1,16 @@
-package me.anjurine;
+package me.anjurine.ravengard.management;
 
+import me.anjurine.ravengard.management.status.Health;
 import org.bukkit.entity.Player;
 
-final class SprintLock {
+public final class SprintLock {
     private boolean active;
 
-    boolean isActive() {
+    public boolean isActive() {
         return active;
     }
 
-    void apply(Player player) {
+    public void apply(Player player) {
         active = true;
         if (player.isSprinting()) {
             player.setSprinting(false);
@@ -20,7 +21,7 @@ final class SprintLock {
         player.sendHealthUpdate(displayedHealth(player), food, 0.0f);
     }
 
-    void release(Player player) {
+    public void release(Player player) {
         if (active) {
             active = false;
             player.sendHealthUpdate();

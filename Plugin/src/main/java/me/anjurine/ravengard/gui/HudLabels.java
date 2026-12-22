@@ -1,11 +1,11 @@
-package me.anjurine;
+package me.anjurine.ravengard.gui;
 
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.Style;
 import net.kyori.adventure.text.format.TextColor;
 
-final class HudLabels {
+public final class HudLabels {
     private static final TextColor HEALTH = TextColor.color(0xFEFD04);
     private static final TextColor STAMINA = TextColor.color(0xFEFD06);
 
@@ -16,7 +16,7 @@ final class HudLabels {
 
     private HudLabels() {}
 
-    static Component render(String health, String stamina) {
+    public static Component render(String health, String stamina) {
         // The canvas glyphs shift the cursor 99,999px left and back. The shader
         // selects the row by color, with both X coordinates relative to screen center.
         final int rightEdgeX = 89;

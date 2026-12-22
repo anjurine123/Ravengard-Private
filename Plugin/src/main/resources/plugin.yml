@@ -1,6 +1,6 @@
 name: Ravengard
 version: '${version}'
 
-main: me.anjurine.Ravengard
+main: me.anjurine.ravengard.Ravengard
 api-version: '26.2'
 load: POSTWORLD

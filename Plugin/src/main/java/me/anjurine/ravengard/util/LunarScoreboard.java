@@ -1,4 +1,4 @@
-package me.anjurine;
+package me.anjurine.ravengard.util;
 
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -12,7 +12,7 @@ import org.bukkit.plugin.messaging.Messenger;
 import java.nio.charset.StandardCharsets;
 import java.util.Set;
 
-final class LunarScoreboard implements org.bukkit.event.Listener {
+public final class LunarScoreboard implements org.bukkit.event.Listener {
     private static final String JSON_CHANNEL = "apollo:json";
     private static final Set<String> CHANNELS = Set.of("lunar:apollo", JSON_CHANNEL);
     private static final byte[] DISABLE = scoreboardOverride(false);
@@ -20,11 +20,11 @@ final class LunarScoreboard implements org.bukkit.event.Listener {
 
     private final Plugin plugin;
 
-    LunarScoreboard(Plugin plugin) {
+    public LunarScoreboard(Plugin plugin) {
         this.plugin = plugin;
     }
 
-    void register() {
+    public void register() {
         Messenger messenger = Bukkit.getMessenger();
         for (String channel : CHANNELS) {
             messenger.registerIncomingPluginChannel(plugin, channel, (name, player, data) -> {});

@@ -1,6 +1,9 @@
-package me.anjurine;
+package me.anjurine.ravengard.management;
 
 import io.papermc.paper.scoreboard.numbers.NumberFormat;
+import me.anjurine.ravengard.gui.HudLabels;
+import me.anjurine.ravengard.management.status.Health;
+import me.anjurine.ravengard.management.status.Stamina;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -14,7 +17,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-final class Hud {
+public final class Hud {
     private static final String OBJECTIVE_NAME = "rg_hud";
     private static final int SIDEBAR_ROWS = 15;
 
@@ -41,14 +44,14 @@ final class Hud {
         player.setScoreboard(board);
     }
 
-    void remove(Player player) {
+    public void remove(Player player) {
         PlayerHud hud = huds.remove(player.getUniqueId());
         if (hud != null && player.isOnline()) {
             player.setScoreboard(Bukkit.getScoreboardManager().getMainScoreboard());
         }
     }
 
-    void update(Player player, Stamina.StaminaBar stamina) {
+    public void update(Player player, Stamina.StaminaBar stamina) {
         PlayerHud hud = huds.get(player.getUniqueId());
         if (hud == null) {
             setup(player, stamina);
@@ -57,7 +60,7 @@ final class Hud {
         }
     }
 
-    void shutdown() {
+    public void shutdown() {
         for (Player player : Bukkit.getOnlinePlayers()) {
             if (huds.containsKey(player.getUniqueId())) {
                 remove(player);

@@ -1,5 +1,7 @@
-package me.anjurine;
+package me.anjurine.ravengard;
 
+import me.anjurine.ravengard.management.Hud;
+import me.anjurine.ravengard.util.LunarScoreboard;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
 
