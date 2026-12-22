@@ -2,6 +2,7 @@ package me.anjurine.ravengard.management;
 
 import io.papermc.paper.scoreboard.numbers.NumberFormat;
 import me.anjurine.ravengard.gui.HudLabels;
+import me.anjurine.ravengard.gui.MinimapLabels;
 import me.anjurine.ravengard.management.status.Health;
 import me.anjurine.ravengard.management.status.Stamina;
 import net.kyori.adventure.text.Component;
@@ -75,19 +76,24 @@ public final class Hud {
 
         String healthText = health + "/" + maxHealth;
         String staminaText = (int) Math.ceil(stamina.current()) + "/" + stamina.maximum();
-        if (healthText.equals(hud.lastHealthText) && staminaText.equals(hud.lastStaminaText)) {
+        Minimap.Snapshot minimap = Minimap.capture(player);
+        if (healthText.equals(hud.lastHealthText)
+                && staminaText.equals(hud.lastStaminaText)
+                && minimap.equals(hud.lastMinimap)) {
             return;
         }
 
         hud.lastHealthText = healthText;
         hud.lastStaminaText = staminaText;
-        hud.hudScore.customName(HudLabels.render(healthText, staminaText));
+        hud.lastMinimap = minimap;
+        hud.hudScore.customName(HudLabels.render(healthText, staminaText, MinimapLabels.render(minimap)));
     }
 
     private static final class PlayerHud {
         private final Score hudScore;
         private String lastHealthText;
         private String lastStaminaText;
+        private Minimap.Snapshot lastMinimap;
 
         private PlayerHud(Score hudScore) {
             this.hudScore = hudScore;
