@@ -48,8 +48,8 @@ public class Listener implements org.bukkit.event.Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
-        doors.ensureWorld(player.getWorld());
         teleport(player, 5, 66, 0);
+        doors.ensureWorld(player.getWorld());
         look(player, 90, 0);
         hud.update(player, Stamina.StaminaBar.read(player));
     }
@@ -67,6 +67,8 @@ public class Listener implements org.bukkit.event.Listener {
 
     @EventHandler
     public void onTick(ServerTickEndEvent event) {
+        final int doorUpdateTicks = 5;
+        if (event.getTickNumber() % doorUpdateTicks == 0) doors.update();
         for (Player player : Bukkit.getOnlinePlayers()) {
             player.setFoodLevel(20);
             player.setSaturation(0);

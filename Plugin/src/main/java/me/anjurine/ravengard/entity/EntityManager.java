@@ -6,6 +6,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
+import org.bukkit.event.world.WorldUnloadEvent;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -20,7 +21,13 @@ public final class EntityManager implements Listener {
     private final Map<UUID, RavengardEntity> byHandle = new HashMap<>();
 
     public <T extends RavengardEntity> T register(T entity) {
-        if (entities.add(entity)) entity.spawn();
+        if (!entities.add(entity)) return entity;
+        try {
+            entity.spawn();
+        } catch (RuntimeException e) {
+            unregister(entity);
+            throw e;
+        }
         return entity;
     }
 
@@ -54,6 +61,13 @@ public final class EntityManager implements Listener {
         if (!(entity instanceof Interactable interactable) || !entity.isAlive()) return;
         event.setCancelled(true);
         interactable.onInteract(event.getPlayer(), event.getHand());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onWorldUnload(WorldUnloadEvent event) {
+        for (RavengardEntity entity : List.copyOf(entities)) {
+            if (entity.world() == event.getWorld()) unregister(entity);
+        }
     }
 
     @EventHandler

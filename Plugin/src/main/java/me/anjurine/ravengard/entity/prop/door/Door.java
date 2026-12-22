@@ -46,6 +46,10 @@ public final class Door extends AnimatedProp {
     }
 
     public static Door place(EntityManager manager, DoorModel model, Location block, float yaw) {
+        return manager.register(at(manager, model, block, yaw, false));
+    }
+
+    static Door at(EntityManager manager, DoorModel model, Location block, float yaw, boolean open) {
         float facing = snapYaw(yaw);
         float orientation = snapYaw(90f - facing);
         double radians = Math.toRadians(orientation);
@@ -56,7 +60,9 @@ public final class Door extends AnimatedProp {
                 block.getBlockY(),
                 block.getBlockZ() + 0.5 + widthZ * 0.5,
                 facing, 0f);
-        return manager.register(new Door(manager, model, anchor, orientation));
+        Door door = new Door(manager, model, anchor, orientation);
+        door.open = open;
+        return door;
     }
 
     public boolean isOpen() {
@@ -71,6 +77,19 @@ public final class Door extends AnimatedProp {
     @Override
     public float interactionHeight() {
         return model.interactionHeight();
+    }
+
+    boolean chunksReady() {
+        List<Location> locations = hitboxLocations(false);
+        locations.addAll(hitboxLocations(true));
+        locations.add(displayLocation(0, -1));
+        locations.add(displayLocation(0, 1));
+        locations.add(displayLocation(0, -0.5));
+        for (Location location : locations) {
+            if (!world().isChunkLoaded(location.getBlockX() >> 4, location.getBlockZ() >> 4)
+                    || !location.getChunk().isEntitiesLoaded()) return false;
+        }
+        return true;
     }
 
     @Override

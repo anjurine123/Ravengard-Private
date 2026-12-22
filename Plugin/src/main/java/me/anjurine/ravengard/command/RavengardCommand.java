@@ -89,6 +89,7 @@ public final class RavengardCommand implements TabExecutor {
 
     private boolean clear(CommandSender sender) {
         int count = entities.entities().size();
+        doors.clear();
         entities.clear();
         sender.sendMessage(Component.text("Removed " + count + " entities.", NamedTextColor.GREEN));
         return true;

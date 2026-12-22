@@ -1,4 +1,11 @@
 {
+  "rooms": [
+    { "world": "maps/tutorial", "minX": -9,  "minZ": -11, "maxX": 10,  "maxZ": 10 },
+    { "world": "maps/tutorial", "minX": -38, "minZ": -11, "maxX": -10, "maxZ": 10 },
+    { "world": "maps/tutorial", "minX": -67, "minZ": -5,  "maxX": -39, "maxZ": 5 },
+    { "world": "maps/tutorial", "minX": -87, "minZ": -11, "maxX": -68, "maxZ": 9 },
+    { "world": "maps/tutorial", "minX": -88, "minZ": 10,  "maxX": -65, "maxZ": 28 }
+  ],
   "doors": [
     { "model": "room", "world": "maps/tutorial", "x": -67, "y": 67, "z": -1, "yaw": 90 },
     { "model": "room", "world": "maps/tutorial", "x": -38, "y": 67, "z": -1, "yaw": 90 },

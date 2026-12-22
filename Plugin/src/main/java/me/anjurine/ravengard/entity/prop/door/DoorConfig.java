@@ -3,29 +3,34 @@ package me.anjurine.ravengard.entity.prop.door;
 import com.google.gson.GsonBuilder;
 import com.google.gson.Strictness;
 import me.anjurine.ravengard.entity.EntityManager;
+import me.anjurine.ravengard.entity.prop.door.DoorRooms.Placement;
+import me.anjurine.ravengard.entity.prop.door.DoorRooms.Room;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.entity.Player;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public final class DoorConfig {
-    private record Config(List<DoorEntry> doors) {}
+    private record Config(List<Room> rooms, List<DoorEntry> doors) {}
 
     private record DoorEntry(String model, String world, Integer x, Integer y, Integer z, Float yaw) {}
-
-    private record Placement(DoorModel model, String world, int x, int y, int z, float yaw) {}
 
     private final Path file;
     private final EntityManager entities;
     private final Map<Placement, Door> spawned = new HashMap<>();
+    private final Set<Placement> open = new HashSet<>();
+    private DoorRooms rooms;
 
     public DoorConfig(Path file, EntityManager entities) {
         this.file = file;
@@ -33,40 +38,57 @@ public final class DoorConfig {
     }
 
     public int load() {
-        List<Placement> placements = read();
+        DoorRooms layout = read();
+        clear();
+        rooms = layout;
+        update();
+        return rooms.doors().size();
+    }
+
+    public void clear() {
         spawned.values().forEach(entities::unregister);
         spawned.clear();
-        for (World world : Bukkit.getWorlds()) sync(world, placements);
-        return spawned.size();
+        open.clear();
+        rooms = null;
     }
 
     public void ensureWorld(World world) {
         try {
-            sync(world, read());
+            rooms = read();
+            open.retainAll(rooms.doors());
+            update();
         } catch (RuntimeException e) {
             Bukkit.getLogger().warning("Cannot reload doors for " + world.getName() + ": " + e.getMessage());
         }
     }
 
-    private void sync(World world, List<Placement> placements) {
+    public void update() {
+        if (rooms == null) return;
         var wanted = new LinkedHashSet<Placement>();
-        for (Placement placement : placements) {
-            if (Bukkit.getWorld(placement.world) == world) wanted.add(placement);
-        }
+        for (Player player : Bukkit.getOnlinePlayers()) wanted.addAll(rooms.nearby(player.getLocation()));
+        sync(wanted);
+    }
+
+    private void sync(Set<Placement> wanted) {
         spawned.entrySet().removeIf(entry -> {
+            Placement placement = entry.getKey();
             Door door = entry.getValue();
-            if (!door.isAlive()) return true;
-            if (door.world() != world || wanted.remove(entry.getKey())) return false;
+            if (door.isAlive() && wanted.remove(placement)) return false;
+            if (door.isOpen() && rooms.doors().contains(placement)) open.add(placement);
+            else open.remove(placement);
             entities.unregister(door);
             return true;
         });
         for (Placement placement : wanted) {
-            Location block = new Location(world, placement.x, placement.y, placement.z);
-            spawned.put(placement, Door.place(entities, placement.model, block, placement.yaw));
+            World world = Bukkit.getWorld(placement.world());
+            if (world == null) continue;
+            Location block = new Location(world, placement.x(), placement.y(), placement.z());
+            Door door = Door.at(entities, placement.model(), block, placement.yaw(), open.contains(placement));
+            if (door.chunksReady()) spawned.put(placement, entities.register(door));
         }
     }
 
-    private List<Placement> read() {
+    private DoorRooms read() {
         Config config;
         try (var reader = Files.newBufferedReader(file)) {
             config = new GsonBuilder().setStrictness(Strictness.STRICT).create().fromJson(reader, Config.class);
@@ -76,6 +98,7 @@ public final class DoorConfig {
         if (config == null || config.doors == null) {
             throw new IllegalArgumentException(file + ": missing doors");
         }
+        if (config.rooms == null) throw new IllegalArgumentException(file + ": missing rooms");
 
         List<Placement> placements = new ArrayList<>();
         for (int i = 0; i < config.doors.size(); i++) {
@@ -100,6 +123,6 @@ public final class DoorConfig {
             float yaw = entry.yaw == null ? 0f : entry.yaw;
             placements.add(new Placement(model, entry.world, entry.x, entry.y, entry.z, yaw));
         }
-        return placements;
+        return new DoorRooms(config.rooms, placements);
     }
 }

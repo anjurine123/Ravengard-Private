@@ -33,7 +33,7 @@ public final class Ravengard extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(entities, this);
         saveResource("doors.json", true);
         doors = new DoorConfig(getDataFolder().toPath().resolve("doors.json"), entities);
-        getLogger().info("Loaded " + doors.load() + " doors");
+        getLogger().info("Configured " + doors.load() + " doors");
 
         listener = new Listener(hud, cooldown, doors);
         Bukkit.getPluginManager().registerEvents(listener, this);
