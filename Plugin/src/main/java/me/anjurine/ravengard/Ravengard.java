@@ -44,9 +44,16 @@ public final class Ravengard extends JavaPlugin {
         doors = new DoorConfig(getDataFolder().toPath().resolve("doors.json"), entities);
         getLogger().info("Configured " + doors.load() + " doors");
         saveResource("animations/training_dummy_hit.json", true);
+        saveResource("animations/commander_idle.json", true);
+        saveResource("animations/commander_saying.json", true);
+        saveResource("animations/zombie_knight_walk.json", true);
+        saveResource("animations/zombie_knight_attack.json", true);
+        saveResource("animations/zombie_knight_attack_heavy.json", true);
         Path animations = getDataFolder().toPath().resolve("animations");
         AnimationRegistry.load(animations);
         saveResource("models/training_dummy.json", true);
+        saveResource("models/commander.json", true);
+        saveResource("models/zombie_knight.json", true);
         Path models = getDataFolder().toPath().resolve("models");
         ModelRegistry.load(models);
 

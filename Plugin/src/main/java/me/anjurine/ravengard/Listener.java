@@ -103,7 +103,6 @@ public class Listener implements org.bukkit.event.Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void onDeath(PlayerDeathEvent event) {
-        // Respawn supplies the kit again, so it shouldn't also drop on the ground.
         if (!event.getKeepInventory()) {
             event.getDrops().removeIf(StarterKit::contains);
         }

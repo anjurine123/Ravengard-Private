@@ -9,6 +9,8 @@ import me.anjurine.ravengard.entity.prop.door.Door;
 import me.anjurine.ravengard.entity.prop.door.DoorConfig;
 import me.anjurine.ravengard.entity.prop.door.DoorModel;
 import me.anjurine.ravengard.entity.prop.dummy.Dummy;
+import me.anjurine.ravengard.entity.npc.CommanderNpc;
+import me.anjurine.ravengard.entity.monster.ZombieKnight;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
@@ -42,12 +44,14 @@ public final class RavengardCommand implements TabExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (args.length == 0) {
-            sender.sendMessage(Component.text("/" + label + " door <model> [yaw] | dummy [yaw] | clear | list | reload", NamedTextColor.YELLOW));
+            sender.sendMessage(Component.text("/" + label + " door <model> [yaw] | dummy [yaw] | commander [yaw] | zombie [yaw] | clear | list | reload", NamedTextColor.YELLOW));
             return true;
         }
         return switch (args[0].toLowerCase(Locale.ROOT)) {
             case "door" -> placeDoor(sender, args);
             case "dummy" -> placeDummy(sender, args);
+            case "commander" -> placeCommander(sender, args);
+            case "zombie" -> placeZombie(sender, args);
             case "clear" -> clear(sender);
             case "list" -> list(sender);
             case "reload" -> reload(sender);
@@ -118,6 +122,60 @@ public final class RavengardCommand implements TabExecutor {
         return true;
     }
 
+    private boolean placeCommander(CommandSender sender, String[] args) {
+        if (!(sender instanceof Player player)) {
+            sender.sendMessage(Component.text("Only players can place a commander.", NamedTextColor.RED));
+            return true;
+        }
+        if (args.length > 2) {
+            sender.sendMessage(Component.text("/ravengard commander [yaw]", NamedTextColor.YELLOW));
+            return true;
+        }
+        float yaw = player.getYaw() + 180f;
+        if (args.length == 2) {
+            try {
+                yaw = Float.parseFloat(args[1]);
+                if (!Float.isFinite(yaw)) throw new NumberFormatException();
+            } catch (NumberFormatException e) {
+                sender.sendMessage(Component.text("Invalid yaw: " + args[1], NamedTextColor.RED));
+                return true;
+            }
+        }
+        Location feet = placementBlock(player).getLocation().add(0.5, 0, 0.5);
+        feet.setYaw(Location.normalizeYaw(yaw));
+        entities.register(new CommanderNpc(entities, feet));
+        sender.sendMessage(Component.text("Placed commander (Hector) at " + feet.getX() + ", " + feet.getY() + ", " + feet.getZ()
+                + " (yaw " + feet.getYaw() + ")", NamedTextColor.GREEN));
+        return true;
+    }
+
+    private boolean placeZombie(CommandSender sender, String[] args) {
+        if (!(sender instanceof Player player)) {
+            sender.sendMessage(Component.text("Only players can place a zombie.", NamedTextColor.RED));
+            return true;
+        }
+        if (args.length > 2) {
+            sender.sendMessage(Component.text("/ravengard zombie [yaw]", NamedTextColor.YELLOW));
+            return true;
+        }
+        float yaw = player.getYaw() + 180f;
+        if (args.length == 2) {
+            try {
+                yaw = Float.parseFloat(args[1]);
+                if (!Float.isFinite(yaw)) throw new NumberFormatException();
+            } catch (NumberFormatException e) {
+                sender.sendMessage(Component.text("Invalid yaw: " + args[1], NamedTextColor.RED));
+                return true;
+            }
+        }
+        Location feet = placementBlock(player).getLocation().add(0.5, 0, 0.5);
+        feet.setYaw(Location.normalizeYaw(yaw));
+        entities.register(new ZombieKnight(entities, feet));
+        sender.sendMessage(Component.text("Placed zombie knight at " + feet.getX() + ", " + feet.getY() + ", " + feet.getZ()
+                + " (yaw " + feet.getYaw() + ")", NamedTextColor.GREEN));
+        return true;
+    }
+
     private static Block placementBlock(Player player) {
         final int range = 8;
         Block target = player.getTargetBlockExact(range);
@@ -162,7 +220,7 @@ public final class RavengardCommand implements TabExecutor {
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (args.length == 1) {
-            return filter(List.of("door", "dummy", "clear", "list", "reload"), args[0]);
+            return filter(List.of("door", "dummy", "commander", "zombie", "clear", "list", "reload"), args[0]);
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("door")) {
             return filter(Arrays.stream(DoorModel.values()).map(DoorModel::id).toList(), args[1]);

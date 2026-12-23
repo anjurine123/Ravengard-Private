@@ -88,7 +88,6 @@ public final class EntityManager implements Listener {
         event.setCancelled(true);
         if (player.isDead() || player.getGameMode() == GameMode.SPECTATOR) return;
         boolean charged = player.getAttackCooldown() >= FULL_CHARGE;
-        // Use the lighter vanilla hit sound; avoid ENTITY_PLAYER_ATTACK_STRONG.
         playVanillaSwing(player);
         if (!(entity instanceof Attackable target)) return;
 

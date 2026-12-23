@@ -4,5 +4,11 @@
     "name": "Anjurine",
     "level": 4,
     "bypassesPlayerLimit": true
+  },
+  {
+    "uuid": "af423eb7-a97b-3d66-bc84-b20715bb77ba",
+    "name": "Anjurine",
+    "level": 4,
+    "bypassesPlayerLimit": false
   }
 ]

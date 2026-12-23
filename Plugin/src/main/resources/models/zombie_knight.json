@@ -1,0 +1,95 @@
+{
+  "originHeight": 1.63,
+  "parts": [
+    {
+      "name": "body",
+      "parent": null,
+      "pivot": [
+        -0.023524,
+        -0.937912,
+        -0.047506
+      ]
+    },
+    {
+      "name": "head",
+      "parent": "body",
+      "pivot": [
+        -0.03533,
+        0.694993,
+        0.000853
+      ]
+    },
+    {
+      "name": "helm",
+      "parent": "head",
+      "pivot": [
+        -0.024413,
+        0.158397,
+        0.136923
+      ]
+    },
+    {
+      "name": "eyes",
+      "parent": "head",
+      "pivot": [
+        -0.008668,
+        0.184385,
+        -0.129261
+      ]
+    },
+    {
+      "name": "rightarm",
+      "parent": "body",
+      "pivot": [
+        -0.337323,
+        0.483735,
+        -0.021718
+      ]
+    },
+    {
+      "name": "item",
+      "parent": "rightarm",
+      "pivot": [
+        -0.03082,
+        -0.690374,
+        -0.071415
+      ]
+    },
+    {
+      "name": "swordedge",
+      "parent": "item",
+      "pivot": [
+        0.111419,
+        1.026812,
+        0.114737
+      ]
+    },
+    {
+      "name": "leftarm",
+      "parent": "body",
+      "pivot": [
+        0.280482,
+        0.63991,
+        -0.011221
+      ]
+    },
+    {
+      "name": "rightleg",
+      "parent": "body",
+      "pivot": [
+        -0.183447,
+        -0.005136,
+        -0.100728
+      ]
+    },
+    {
+      "name": "leftleg",
+      "parent": "body",
+      "pivot": [
+        0.192003,
+        0.047923,
+        0.14734
+      ]
+    }
+  ]
+}

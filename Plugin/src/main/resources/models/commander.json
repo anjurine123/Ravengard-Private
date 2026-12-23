@@ -1,0 +1,104 @@
+{
+  "originHeight": 1.41,
+  "parts": [
+    {
+      "name": "top",
+      "parent": null,
+      "pivot": [
+        0.0,
+        -0.69,
+        0.0
+      ]
+    },
+    {
+      "name": "head",
+      "parent": "top",
+      "pivot": [
+        0.0,
+        0.749996,
+        -0.002368
+      ]
+    },
+    {
+      "name": "mouth",
+      "parent": "head",
+      "pivot": [
+        -0.0,
+        0.094631,
+        0.193321
+      ]
+    },
+    {
+      "name": "arm_r",
+      "parent": "top",
+      "pivot": [
+        -0.25,
+        0.624997,
+        -0.001973
+      ]
+    },
+    {
+      "name": "arm_l",
+      "parent": "top",
+      "pivot": [
+        0.25,
+        0.624997,
+        -0.001973
+      ]
+    },
+    {
+      "name": "leg_r",
+      "parent": "top",
+      "pivot": [
+        -0.14375,
+        -0.000232,
+        0.037499
+      ]
+    },
+    {
+      "name": "leg_l",
+      "parent": "top",
+      "pivot": [
+        0.1375,
+        -3.9e-05,
+        0.00625
+      ]
+    },
+    {
+      "name": "backsword",
+      "parent": "top",
+      "pivot": [
+        0.268841,
+        0.802061,
+        -0.242792
+      ]
+    },
+    {
+      "name": "backpack",
+      "parent": "top",
+      "pivot": [
+        -0.041924,
+        0.490373,
+        -0.21723
+      ]
+    },
+    {
+      "name": "arrow_1",
+      "parent": "top",
+      "pivot": [
+        -0.20651,
+        0.682145,
+        -0.22596
+      ]
+    },
+    {
+      "name": "arrow_2",
+      "parent": "top",
+      "pivot": [
+        -0.119935,
+        0.664937,
+        -0.206651
+      ]
+    }
+  ]
+}
