@@ -28,6 +28,13 @@ public abstract class CombatEntity extends ModelEntity implements Attackable {
     private final double maxHealth;
     private double health;
 
+    protected CombatEntity(EntityManager manager, Location feet, String modelId, double maxHealth) {
+        super(manager, feet, modelId);
+        if (!(maxHealth > 0)) throw new IllegalArgumentException("Health must be positive");
+        this.maxHealth = maxHealth;
+        this.health = maxHealth;
+    }
+
     protected CombatEntity(EntityManager manager, Location feet, String model, double originHeight, double maxHealth) {
         super(manager, feet, model, originHeight);
         if (!(maxHealth > 0)) throw new IllegalArgumentException("Health must be positive");

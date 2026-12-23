@@ -2,6 +2,8 @@ package me.anjurine.ravengard.command;
 
 import me.anjurine.ravengard.entity.EntityManager;
 import me.anjurine.ravengard.entity.RavengardEntity;
+import me.anjurine.ravengard.entity.animation.AnimationRegistry;
+import me.anjurine.ravengard.entity.model.ModelRegistry;
 import me.anjurine.ravengard.management.item.Trinkets;
 import me.anjurine.ravengard.entity.prop.door.Door;
 import me.anjurine.ravengard.entity.prop.door.DoorConfig;
@@ -17,6 +19,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
 import org.bukkit.entity.Player;
 
+import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -25,11 +28,15 @@ public final class RavengardCommand implements TabExecutor {
     private final EntityManager entities;
     private final DoorConfig doors;
     private final Trinkets trinkets;
+    private final Path animations;
+    private final Path models;
 
-    public RavengardCommand(EntityManager entities, DoorConfig doors, Trinkets trinkets) {
+    public RavengardCommand(EntityManager entities, DoorConfig doors, Trinkets trinkets, Path animations, Path models) {
         this.entities = entities;
         this.doors = doors;
         this.trinkets = trinkets;
+        this.animations = animations;
+        this.models = models;
     }
 
     @Override
@@ -142,8 +149,10 @@ public final class RavengardCommand implements TabExecutor {
     private boolean reload(CommandSender sender) {
         try {
             int count = doors.load();
+            ModelRegistry.load(models);
+            AnimationRegistry.load(animations);
             trinkets.load();
-            sender.sendMessage(Component.text("Reloaded " + count + " doors and refreshed trinkets.", NamedTextColor.GREEN));
+            sender.sendMessage(Component.text("Reloaded " + count + " doors, models, animations and trinkets.", NamedTextColor.GREEN));
         } catch (RuntimeException e) {
             sender.sendMessage(Component.text("Cannot reload props: " + e.getMessage(), NamedTextColor.RED));
         }

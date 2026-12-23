@@ -1,7 +1,10 @@
 package me.anjurine.ravengard.entity.model;
 
 import me.anjurine.ravengard.entity.EntityManager;
+import me.anjurine.ravengard.entity.animation.AnimationClip;
 import me.anjurine.ravengard.entity.animation.AnimatedEntity;
+import me.anjurine.ravengard.entity.animation.EntityAnimation;
+import me.anjurine.ravengard.entity.animation.SampledAnimation;
 import me.anjurine.ravengard.management.item.ItemDefinition;
 import net.kyori.adventure.key.Key;
 import org.bukkit.Color;
@@ -13,25 +16,57 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static io.papermc.paper.datacomponent.DataComponentTypes.ITEM_MODEL;
 
 public abstract class ModelEntity extends AnimatedEntity {
     private final String model;
+    private final ModelDefinition definition;
     private final Location origin;
     private final Quaternionf facing;
     private final List<ModelPart> parts = new ArrayList<>();
+    private final Map<String, ModelPart> partsByName = new HashMap<>();
+
+    protected ModelEntity(EntityManager manager, Location feet, String modelId) {
+        this(manager, feet, ModelRegistry.get(modelId));
+    }
+
+    private ModelEntity(EntityManager manager, Location feet, ModelDefinition definition) {
+        this(manager, feet, definition.id(), definition.originHeight(), definition);
+    }
 
     protected ModelEntity(EntityManager manager, Location feet, String model, double originHeight) {
+        this(manager, feet, model, originHeight, null);
+    }
+
+    private ModelEntity(EntityManager manager, Location feet, String model, double originHeight,
+                        ModelDefinition definition) {
         super(manager, feet);
         this.model = model;
+        this.definition = definition;
         origin = feet.clone().add(0, originHeight, 0);
         origin.setRotation(0, 0);
         facing = new Quaternionf().rotationY((float) Math.toRadians(-feet.getYaw()));
     }
 
+    protected final void createModel() {
+        if (definition == null) throw new IllegalStateException("No model definition for " + model);
+        if (!parts.isEmpty()) throw new IllegalStateException("Model parts already created for " + model);
+        for (ModelDefinition.Part part : definition.parts()) {
+            ModelPart parent = part.parent() == null ? null : partsByName.get(part.parent());
+            if (part.parent() != null && parent == null) {
+                throw new IllegalStateException("Unknown parent " + part.parent() + " for " + part.name());
+            }
+            part(part.name(), parent, part.x(), part.y(), part.z());
+        }
+    }
+
     protected final ModelPart part(String name, ModelPart parent, float x, float y, float z) {
+        if (name == null || name.isBlank()) throw new IllegalArgumentException("Empty model part name");
+        if (partsByName.containsKey(name)) throw new IllegalArgumentException("Duplicate model part: " + name);
         ItemStack item = ItemStack.of(Material.LEATHER_BOOTS);
         item.setData(ITEM_MODEL, Key.key(ItemDefinition.PACK, "entity/" + model + "/" + name));
         ItemDisplay display = spawn(origin, ItemDisplay.class, entity -> {
@@ -46,7 +81,26 @@ public abstract class ModelEntity extends AnimatedEntity {
         part.tint(Color.WHITE);
         part.apply(facing);
         parts.add(part);
+        partsByName.put(name, part);
         return part;
+    }
+
+    protected final EntityAnimation animation(AnimationClip clip) {
+        for (String name : clip.parts()) {
+            if (!partsByName.containsKey(name)) {
+                throw new IllegalArgumentException("Animation " + clip.id() + " references unknown part: " + name);
+            }
+        }
+        return new SampledAnimation(clip, this::applyFrame);
+    }
+
+    private void applyFrame(AnimationClip clip, int frame) {
+        List<String> names = clip.parts();
+        for (int i = 0; i < names.size(); i++) {
+            AnimationClip.Joint joint = clip.joint(frame, i);
+            partsByName.get(names.get(i)).rotate(joint.pitch(), joint.yaw(), joint.roll());
+        }
+        applyPose();
     }
 
     protected final void applyPose() {

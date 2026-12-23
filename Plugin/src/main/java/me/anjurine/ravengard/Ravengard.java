@@ -2,6 +2,8 @@ package me.anjurine.ravengard;
 
 import me.anjurine.ravengard.command.RavengardCommand;
 import me.anjurine.ravengard.entity.EntityManager;
+import me.anjurine.ravengard.entity.animation.AnimationRegistry;
+import me.anjurine.ravengard.entity.model.ModelRegistry;
 import me.anjurine.ravengard.management.item.Trinkets;
 import me.anjurine.ravengard.entity.prop.door.DoorConfig;
 import me.anjurine.ravengard.management.item.LockedSlots;
@@ -41,13 +43,19 @@ public final class Ravengard extends JavaPlugin {
         saveResource("doors.json", true);
         doors = new DoorConfig(getDataFolder().toPath().resolve("doors.json"), entities);
         getLogger().info("Configured " + doors.load() + " doors");
+        saveResource("animations/training_dummy_hit.json", true);
+        Path animations = getDataFolder().toPath().resolve("animations");
+        AnimationRegistry.load(animations);
+        saveResource("models/training_dummy.json", true);
+        Path models = getDataFolder().toPath().resolve("models");
+        ModelRegistry.load(models);
 
         listener = new Listener(hud, cooldown, doors);
         Bukkit.getPluginManager().registerEvents(listener, this);
         Bukkit.getPluginManager().registerEvents(new LockedSlots(), this);
 
         var command = getCommand("ravengard");
-        if (command != null) command.setExecutor(new RavengardCommand(entities, doors, trinkets));
+        if (command != null) command.setExecutor(new RavengardCommand(entities, doors, trinkets, animations, models));
     }
 
     @Override
