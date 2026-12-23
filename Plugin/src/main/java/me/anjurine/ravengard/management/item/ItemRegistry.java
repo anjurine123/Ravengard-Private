@@ -15,9 +15,10 @@ import java.util.Set;
 
 public final class ItemRegistry {
     private record Config(Map<String, String> badges, Map<String, ItemDefinition> items) {}
+    private record Entry(ItemStack template, int value) {}
 
     private static final NamespacedKey ITEM_ID = new NamespacedKey("ravengard", "item_id");
-    private static Map<String, ItemStack> items = Map.of();
+    private static Map<String, Entry> items = Map.of();
 
     private ItemRegistry() {}
 
@@ -32,11 +33,12 @@ public final class ItemRegistry {
             throw new IllegalArgumentException(file + ": missing items");
         }
 
-        Map<String, ItemStack> registered = new LinkedHashMap<>();
+        Map<String, Entry> registered = new LinkedHashMap<>();
         config.items.forEach((id, definition) -> {
             try {
                 if (id.isBlank()) throw new IllegalArgumentException("Empty item ID");
-                registered.put(id, definition.build(id, config.badges == null ? Map.of() : config.badges));
+                ItemStack template = definition.build(id, config.badges == null ? Map.of() : config.badges);
+                registered.put(id, new Entry(template, definition.value() == null ? 0 : definition.value()));
             } catch (RuntimeException e) {
                 throw new IllegalArgumentException(file + " [" + id + "]: " + e.getMessage(), e);
             }
@@ -50,9 +52,9 @@ public final class ItemRegistry {
     }
 
     public static ItemStack get(String id) {
-        ItemStack item = items.get(id);
-        if (item == null) throw new IllegalArgumentException("Unknown item: " + id);
-        return item;
+        Entry entry = items.get(id);
+        if (entry == null) throw new IllegalArgumentException("Unknown item: " + id);
+        return entry.template;
     }
 
     public static ItemStack create(String id) {
@@ -64,5 +66,11 @@ public final class ItemRegistry {
     public static String idOf(ItemStack item) {
         if (item == null || item.isEmpty()) return null;
         return item.getPersistentDataContainer().get(ITEM_ID, PersistentDataType.STRING);
+    }
+
+    public static int valueOf(ItemStack item) {
+        String id = idOf(item);
+        Entry entry = id == null ? null : items.get(id);
+        return entry == null ? 0 : entry.value;
     }
 }

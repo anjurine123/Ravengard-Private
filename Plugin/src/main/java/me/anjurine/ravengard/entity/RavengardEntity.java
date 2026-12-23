@@ -42,9 +42,8 @@ public abstract class RavengardEntity {
         alive = false;
         destroy();
         manager.unbind(handles);
-        for (Entity handle : handles) {
-            if (handle.isValid()) handle.remove();
-        }
+        // A temporarily untracked handle can be invalid but still present in its chunk.
+        for (Entity handle : handles) handle.remove();
         handles.clear();
     }
 

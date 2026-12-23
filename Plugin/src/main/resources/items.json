@@ -111,40 +111,320 @@
       "modifierId": "boots/old_boots",
       "classes": ["WARRIOR", "SHAMAN", "ASSASSIN", "SORCERER", "KNIGHT", "HUNTER"]
     },
-    "alexandrite": { "material": "stick", "name": "Alexandrite", "model": "item/gameplay/trinkets/alexandrite", "tags": ["TRINKET"] },
-    "bag_of_seeds": { "material": "stick", "name": "Bag of Seeds", "model": "item/gameplay/trinkets/bag_of_seeds", "tags": ["TRINKET"] },
-    "bone_die": { "material": "stick", "name": "Bone Die", "model": "item/gameplay/trinkets/bone_die", "tags": ["TRINKET"] },
-    "bottle_of_spring_water": { "material": "stick", "name": "Bottle of Spring Water", "model": "item/gameplay/trinkets/bottle_of_spring_water", "tags": ["TRINKET"] },
-    "bottle_of_springwater": { "material": "stick", "name": "Bottle of Springwater", "model": "item/gameplay/trinkets/bottle_of_springwater", "tags": ["TRINKET"] },
-    "bronze_amulet": { "material": "stick", "name": "Bronze Amulet", "model": "item/gameplay/trinkets/bronze_amulet", "tags": ["TRINKET"] },
-    "bronze_bowl": { "material": "stick", "name": "Bronze Bowl", "model": "item/gameplay/trinkets/bronze_bowl", "tags": ["TRINKET"] },
-    "bronze_chalice": { "material": "stick", "name": "Bronze Chalice", "model": "item/gameplay/trinkets/bronze_chalice", "tags": ["TRINKET"] },
-    "bronze_pendant": { "material": "stick", "name": "Bronze Pendant", "model": "item/gameplay/trinkets/bronze_pendant", "tags": ["TRINKET"] },
-    "citrine": { "material": "stick", "name": "Citrine", "model": "item/gameplay/trinkets/citrine", "tags": ["TRINKET"] },
-    "crystal_skull": { "material": "stick", "name": "Crystal Skull", "model": "item/gameplay/trinkets/crystal_skull", "tags": ["TRINKET"] },
-    "cursed_doll": { "material": "stick", "name": "Cursed Doll", "model": "item/gameplay/trinkets/cursed_doll", "tags": ["TRINKET"] },
-    "cursed_flower": { "material": "stick", "name": "Cursed Flower", "model": "item/gameplay/trinkets/cursed_flower", "tags": ["TRINKET"] },
-    "diamond": { "material": "stick", "name": "Diamond", "model": "item/gameplay/trinkets/diamond", "tags": ["TRINKET"] },
-    "emerald": { "material": "stick", "name": "Emerald", "model": "item/gameplay/trinkets/emerald", "tags": ["TRINKET"] },
-    "forest_amber": { "material": "stick", "name": "Forest Amber", "model": "item/gameplay/trinkets/forest_amber", "tags": ["TRINKET"] },
-    "goblin_war_horn": { "material": "stick", "name": "Goblin War Horn", "model": "item/gameplay/trinkets/goblin_war_horn", "tags": ["TRINKET"] },
-    "golden_amulet": { "material": "stick", "name": "Golden Amulet", "model": "item/gameplay/trinkets/golden_amulet", "tags": ["TRINKET"] },
-    "golden_bowl": { "material": "stick", "name": "Golden Bowl", "model": "item/gameplay/trinkets/golden_bowl", "tags": ["TRINKET"] },
-    "golden_chalice": { "material": "stick", "name": "Golden Chalice", "model": "item/gameplay/trinkets/golden_chalice", "tags": ["TRINKET"] },
-    "golden_compass": { "material": "stick", "name": "Golden Compass", "model": "item/gameplay/trinkets/golden_compass", "tags": ["TRINKET"] },
-    "golden_pendant": { "material": "stick", "name": "Golden Pendant", "model": "item/gameplay/trinkets/golden_pendant", "tags": ["TRINKET"] },
-    "golden_raven_statue": { "material": "stick", "name": "Golden Raven Statue", "model": "item/gameplay/trinkets/golden_raven_statue", "tags": ["TRINKET"] },
-    "mossy_goblet": { "material": "stick", "name": "Mossy Goblet", "model": "item/gameplay/trinkets/mossy_goblet", "tags": ["TRINKET"] },
-    "music_box": { "material": "stick", "name": "Music Box", "model": "item/gameplay/trinkets/music_box", "tags": ["TRINKET"] },
-    "opal": { "material": "stick", "name": "Opal", "model": "item/gameplay/trinkets/opal", "tags": ["TRINKET"] },
-    "rope": { "material": "stick", "name": "Rope", "model": "item/gameplay/trinkets/rope", "tags": ["TRINKET"] },
-    "ruby": { "material": "stick", "name": "Ruby", "model": "item/gameplay/trinkets/ruby", "tags": ["TRINKET"] },
-    "sapphire": { "material": "stick", "name": "Sapphire", "model": "item/gameplay/trinkets/sapphire", "tags": ["TRINKET"] },
-    "silver_amulet": { "material": "stick", "name": "Silver Amulet", "model": "item/gameplay/trinkets/silver_amulet", "tags": ["TRINKET"] },
-    "silver_bowl": { "material": "stick", "name": "Silver Bowl", "model": "item/gameplay/trinkets/silver_bowl", "tags": ["TRINKET"] },
-    "silver_chalice": { "material": "stick", "name": "Silver Chalice", "model": "item/gameplay/trinkets/silver_chalice", "tags": ["TRINKET"] },
-    "silver_pendant": { "material": "stick", "name": "Silver Pendant", "model": "item/gameplay/trinkets/silver_pendant", "tags": ["TRINKET"] },
-    "teardrop_jewel": { "material": "stick", "name": "Teardrop Jewel", "model": "item/gameplay/trinkets/teardrop_jewel", "tags": ["TRINKET"] },
-    "topaz": { "material": "stick", "name": "Topaz", "model": "item/gameplay/trinkets/topaz", "tags": ["TRINKET"] }
+    "alexandrite": {
+      "material": "stick",
+      "name": "Alexandrite",
+      "model": "item/gameplay/trinkets/alexandrite",
+      "rarity": "COMMON",
+      "tags": ["TRINKET"],
+      "lore": ["A jewel that changes color in the light", "One corner has chipped away"],
+      "value": 14
+    },
+    "bag_of_seeds": {
+      "material": "stick",
+      "name": "Bag of Seeds",
+      "model": "item/gameplay/trinkets/bag_of_seeds",
+      "rarity": "COMMON",
+      "tags": ["TRINKET"],
+      "lore": ["A small bag of seeds", "A few have already sprouted"],
+      "value": 4
+    },
+    "bone_die": {
+      "material": "stick",
+      "name": "Bone Die",
+      "model": "item/gameplay/trinkets/bone_die",
+      "rarity": "COMMON",
+      "tags": ["TRINKET"],
+      "lore": ["A bone die, it seems a little worn."],
+      "value": 9
+    },
+    "bottle_of_spring_water": {
+      "material": "stick",
+      "name": "Bottle of Spring Water",
+      "model": "item/gameplay/trinkets/bottle_of_spring_water",
+      "rarity": "COMMON",
+      "tags": ["TRINKET"],
+      "lore": ["A bottle of clear spring water", "The cork is still firmly in place"],
+      "value": 5
+    },
+    "bottle_of_springwater": {
+      "material": "stick",
+      "name": "Bottle of Springwater",
+      "model": "item/gameplay/trinkets/bottle_of_springwater",
+      "rarity": "COMMON",
+      "tags": ["TRINKET"],
+      "lore": ["A bottle of cool springwater", "Tiny bubbles cling to the glass"],
+      "value": 5
+    },
+    "bronze_amulet": {
+      "material": "stick",
+      "name": "Bronze Amulet",
+      "model": "item/gameplay/trinkets/bronze_amulet",
+      "rarity": "COMMON",
+      "tags": ["TRINKET"],
+      "lore": ["An old bronze amulet", "The inscription has worn away"],
+      "value": 7
+    },
+    "bronze_bowl": {
+      "material": "stick",
+      "name": "Bronze Bowl",
+      "model": "item/gameplay/trinkets/bronze_bowl",
+      "rarity": "COMMON",
+      "tags": ["TRINKET"],
+      "lore": ["A shallow bronze bowl", "A dent in the base makes it wobble"],
+      "value": 5
+    },
+    "bronze_chalice": {
+      "material": "stick",
+      "name": "Bronze Chalice",
+      "model": "item/gameplay/trinkets/bronze_chalice",
+      "rarity": "COMMON",
+      "tags": ["TRINKET"],
+      "lore": ["A bronze cup with a narrow stem", "The rim has turned green"],
+      "value": 6
+    },
+    "bronze_pendant": {
+      "material": "stick",
+      "name": "Bronze Pendant",
+      "model": "item/gameplay/trinkets/bronze_pendant",
+      "rarity": "COMMON",
+      "tags": ["TRINKET"],
+      "lore": ["A small bronze pendant", "Someone scratched their initials into it"],
+      "value": 6
+    },
+    "citrine": {
+      "material": "stick",
+      "name": "Citrine",
+      "model": "item/gameplay/trinkets/citrine",
+      "rarity": "COMMON",
+      "tags": ["TRINKET"],
+      "lore": ["A pale yellow jewel", "A thin crack runs through the center"],
+      "value": 10
+    },
+    "crystal_skull": {
+      "material": "stick",
+      "name": "Crystal Skull",
+      "model": "item/gameplay/trinkets/crystal_skull",
+      "rarity": "COMMON",
+      "tags": ["TRINKET"],
+      "lore": ["A skull carved from a single crystal", "It's missing a tooth"],
+      "value": 15
+    },
+    "cursed_doll": {
+      "material": "stick",
+      "name": "Cursed Doll",
+      "model": "item/gameplay/trinkets/cursed_doll",
+      "rarity": "COMMON",
+      "tags": ["TRINKET"],
+      "lore": ["A little doll with a crooked smile", "Did it just blink?"],
+      "value": 9
+    },
+    "cursed_flower": {
+      "material": "stick",
+      "name": "Cursed Flower",
+      "model": "item/gameplay/trinkets/cursed_flower",
+      "rarity": "COMMON",
+      "tags": ["TRINKET"],
+      "lore": ["A strange flower that never wilts", "Its petals are cold to the touch"],
+      "value": 8
+    },
+    "diamond": {
+      "material": "stick",
+      "name": "Diamond Jewel",
+      "model": "item/gameplay/trinkets/diamond",
+      "rarity": "COMMON",
+      "tags": ["TRINKET"],
+      "lore": ["A beautiful diamond jewel", "It's not in the best condition, but should fetch a good price"],
+      "value": 13
+    },
+    "emerald": {
+      "material": "stick",
+      "name": "Emerald Jewel",
+      "model": "item/gameplay/trinkets/emerald",
+      "rarity": "COMMON",
+      "tags": ["TRINKET"],
+      "lore": ["A beautiful green jewel", "The jewel is a little faded"],
+      "value": 11
+    },
+    "forest_amber": {
+      "material": "stick",
+      "name": "Forest Amber",
+      "model": "item/gameplay/trinkets/forest_amber",
+      "rarity": "COMMON",
+      "tags": ["TRINKET"],
+      "lore": ["A smooth piece of amber", "There's a tiny beetle trapped inside"],
+      "value": 10
+    },
+    "goblin_war_horn": {
+      "material": "stick",
+      "name": "Goblin War Horn",
+      "model": "item/gameplay/trinkets/goblin_war_horn",
+      "rarity": "COMMON",
+      "tags": ["TRINKET"],
+      "lore": ["A horn used to rally goblins", "The mouthpiece is covered in bite marks"],
+      "value": 9
+    },
+    "golden_amulet": {
+      "material": "stick",
+      "name": "Golden Amulet",
+      "model": "item/gameplay/trinkets/golden_amulet",
+      "rarity": "COMMON",
+      "tags": ["TRINKET"],
+      "lore": ["A heavy golden amulet", "The setting once held a jewel"],
+      "value": 14
+    },
+    "golden_bowl": {
+      "material": "stick",
+      "name": "Golden Bowl",
+      "model": "item/gameplay/trinkets/golden_bowl",
+      "rarity": "COMMON",
+      "tags": ["TRINKET"],
+      "lore": ["A golden bowl with a polished rim", "The inside is covered in tiny scratches"],
+      "value": 11
+    },
+    "golden_chalice": {
+      "material": "stick",
+      "name": "Golden Goblet",
+      "model": "item/gameplay/trinkets/golden_chalice",
+      "rarity": "COMMON",
+      "tags": ["TRINKET"],
+      "lore": ["A goblet for holding liquids", "Seems a little worn around the edges"],
+      "value": 12
+    },
+    "golden_compass": {
+      "material": "stick",
+      "name": "Golden Compass",
+      "model": "item/gameplay/trinkets/golden_compass",
+      "rarity": "COMMON",
+      "tags": ["TRINKET"],
+      "lore": ["A compass in a golden case", "The needle is stuck pointing west"],
+      "value": 13
+    },
+    "golden_pendant": {
+      "material": "stick",
+      "name": "Golden Pendant",
+      "model": "item/gameplay/trinkets/golden_pendant",
+      "rarity": "COMMON",
+      "tags": ["TRINKET"],
+      "lore": ["A delicate golden pendant", "The clasp is bent out of shape"],
+      "value": 12
+    },
+    "golden_raven_statue": {
+      "material": "stick",
+      "name": "Golden Raven Statue",
+      "model": "item/gameplay/trinkets/golden_raven_statue",
+      "rarity": "COMMON",
+      "tags": ["TRINKET"],
+      "lore": ["A small golden raven", "Each feather is engraved by hand"],
+      "value": 15
+    },
+    "mossy_goblet": {
+      "material": "stick",
+      "name": "Mossy Goblet",
+      "model": "item/gameplay/trinkets/mossy_goblet",
+      "rarity": "COMMON",
+      "tags": ["TRINKET"],
+      "lore": ["An old goblet lined with moss", "Something has taken root inside"],
+      "value": 5
+    },
+    "music_box": {
+      "material": "stick",
+      "name": "Music Box",
+      "model": "item/gameplay/trinkets/music_box",
+      "rarity": "COMMON",
+      "tags": ["TRINKET"],
+      "lore": ["A little wind-up music box", "It skips the last few notes"],
+      "value": 11
+    },
+    "opal": {
+      "material": "stick",
+      "name": "Opal",
+      "model": "item/gameplay/trinkets/opal",
+      "rarity": "COMMON",
+      "tags": ["TRINKET"],
+      "lore": ["A milky jewel flecked with color", "It could use a little polishing"],
+      "value": 12
+    },
+    "rope": {
+      "material": "stick",
+      "name": "Rope",
+      "model": "item/gameplay/trinkets/rope",
+      "rarity": "COMMON",
+      "tags": ["TRINKET"],
+      "lore": ["A short coil of rope", "Both ends are badly frayed"],
+      "value": 4
+    },
+    "ruby": {
+      "material": "stick",
+      "name": "Ruby Jewel",
+      "model": "item/gameplay/trinkets/ruby",
+      "rarity": "COMMON",
+      "tags": ["TRINKET"],
+      "lore": ["A beautiful deep red jewel", "Seems a little faded"],
+      "value": 15
+    },
+    "sapphire": {
+      "material": "stick",
+      "name": "Sapphire Jewel",
+      "model": "item/gameplay/trinkets/sapphire",
+      "rarity": "COMMON",
+      "tags": ["TRINKET"],
+      "lore": ["A beautiful blue jewel", "It's cracked in a few places"],
+      "value": 14
+    },
+    "silver_amulet": {
+      "material": "stick",
+      "name": "Silver Amulet",
+      "model": "item/gameplay/trinkets/silver_amulet",
+      "rarity": "COMMON",
+      "tags": ["TRINKET"],
+      "lore": ["A silver amulet on a thin chain", "The links have turned black with age"],
+      "value": 10
+    },
+    "silver_bowl": {
+      "material": "stick",
+      "name": "Silver Bowl",
+      "model": "item/gameplay/trinkets/silver_bowl",
+      "rarity": "COMMON",
+      "tags": ["TRINKET"],
+      "lore": ["A small silver bowl", "A maker's mark is stamped on the base"],
+      "value": 8
+    },
+    "silver_chalice": {
+      "material": "stick",
+      "name": "Silver Chalice",
+      "model": "item/gameplay/trinkets/silver_chalice",
+      "rarity": "COMMON",
+      "tags": ["TRINKET"],
+      "lore": ["A silver cup with a twisted stem", "A dark wine stain circles the bottom"],
+      "value": 9
+    },
+    "silver_pendant": {
+      "material": "stick",
+      "name": "Silver Pendant",
+      "model": "item/gameplay/trinkets/silver_pendant",
+      "rarity": "COMMON",
+      "tags": ["TRINKET"],
+      "lore": ["A tarnished silver pendant", "A tiny portrait is tucked inside"],
+      "value": 9
+    },
+    "teardrop_jewel": {
+      "material": "stick",
+      "name": "Teardrop Jewel",
+      "model": "item/gameplay/trinkets/teardrop_jewel",
+      "rarity": "COMMON",
+      "tags": ["TRINKET"],
+      "lore": ["A jewel cut in the shape of a tear", "The tip has broken off"],
+      "value": 13
+    },
+    "topaz": {
+      "material": "stick",
+      "name": "Topaz",
+      "model": "item/gameplay/trinkets/topaz",
+      "rarity": "COMMON",
+      "tags": ["TRINKET"],
+      "lore": ["A bright golden jewel", "One side is a little cloudy"],
+      "value": 11
+    }
   }
 }

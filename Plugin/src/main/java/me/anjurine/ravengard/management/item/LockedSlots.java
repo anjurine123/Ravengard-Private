@@ -8,6 +8,7 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
@@ -82,7 +83,8 @@ public final class LockedSlots implements Listener {
         }
     }
 
-    @EventHandler(ignoreCancelled = true)
+    // Managed props consume the interaction before we block use of a locked item.
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onInteractEntity(PlayerInteractAtEntityEvent event) {
         if (event.getHand() == EquipmentSlot.HAND && isLocked(event.getPlayer().getInventory().getHeldItemSlot())) {
             event.setCancelled(true);

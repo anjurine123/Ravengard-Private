@@ -35,7 +35,7 @@ import static net.kyori.adventure.text.format.NamedTextColor.*;
 
 public record ItemDefinition(String material, String name, String color, boolean customName, String model,
                       String rarity, List<String> tags, List<String> classes, List<String> lore, String loreColor,
-                      Integer damage, Double attackSpeed, Boolean blockable, Integer defense, String modifierId,
+                      Integer value, Integer damage, Double attackSpeed, Boolean blockable, Integer defense, String modifierId,
                       String equipment, String asset) {
     public static final String PACK = "hypixel_ravengard";
     private static final Key FONT = Key.key(PACK, "ravengard");
@@ -77,7 +77,8 @@ public record ItemDefinition(String material, String name, String color, boolean
         if (rarity != null) header.add(rarity);
         if (tags != null) header.addAll(tags);
         if (!header.isEmpty()) lines.add(badges(header, badges));
-        if (lore != null) {
+        if (lore != null && !lore.isEmpty()) {
+            if (!lines.isEmpty()) lines.add(Component.empty());
             TextColor textColor = color(loreColor, GRAY);
             for (String text : lore) lines.add(line(text, textColor));
         }
@@ -92,6 +93,12 @@ public record ItemDefinition(String material, String name, String color, boolean
         if (classes != null && !classes.isEmpty()) {
             if (!lines.isEmpty()) lines.add(Component.empty());
             lines.add(badges(classes, badges));
+        }
+        if (value != null) {
+            if (value <= 0) throw new IllegalArgumentException("Value must be positive");
+            if (!lines.isEmpty()) lines.add(Component.empty());
+            final TextColor gold = TextColor.color(0xFFCE47);
+            lines.add(line("\uD83D\uDC51", WHITE).append(Component.text(value + (value == 1 ? " Crown" : " Crowns"), gold)));
         }
         if (!lines.isEmpty()) item.setData(LORE, ItemLore.lore(lines));
 
