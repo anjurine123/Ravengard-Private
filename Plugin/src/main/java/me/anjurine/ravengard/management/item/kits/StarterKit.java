@@ -28,12 +28,14 @@ public final class StarterKit {
         bind(bySlot, byId, 10, "earring_slot", (id, item) -> new AccessorySlot(id, item, "earrings"));
         bind(bySlot, byId, 11, "belt_slot", (id, item) -> new AccessorySlot(id, item, "belts"));
         bind(bySlot, byId, 12, "ring_slot", (id, item) -> new AccessorySlot(id, item, "rings"));
-        bind(bySlot, byId, 0, "rusty_sword", StarterSlot::new);
         bind(bySlot, byId, 8, "middle_compass", (id, item) -> new CompassSlot(id, item, 0, 0));
-        bind(bySlot, byId, 39, "raven_hat", LockedSlot::new);
+
+        bind(bySlot, byId, 0, "rusty_sword", StarterSlot::new);
         bind(bySlot, byId, 38, "tunic", StarterSlot::new);
         bind(bySlot, byId, 37, "reinforced_pants", StarterSlot::new);
         bind(bySlot, byId, 36, "old_boots", StarterSlot::new);
+
+        bind(bySlot, byId, 39, "raven_hat", LockedSlot::new);
 
         slots = bySlot;
         items = byId;
