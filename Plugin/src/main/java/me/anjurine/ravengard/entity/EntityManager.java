@@ -2,6 +2,7 @@ package me.anjurine.ravengard.entity;
 
 import com.destroystokyo.paper.event.server.ServerTickEndEvent;
 import io.papermc.paper.event.player.PlayerArmSwingEvent;
+import me.anjurine.ravengard.entity.npc.NpcEntity;
 import me.anjurine.ravengard.management.item.ItemRegistry;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -82,12 +83,14 @@ public final class EntityManager implements Listener {
     public void onAttack(EntityDamageByEntityEvent event) {
         if (!(event.getEntity() instanceof Interaction box) || !(event.getDamager() instanceof Player player)) return;
         RavengardEntity entity = find(box);
-        if (!(entity instanceof Attackable target) || !entity.isAlive()) return;
+        if (entity == null || !entity.isAlive()) return;
+        if (!(entity instanceof Attackable) && !(entity instanceof NpcEntity)) return;
         event.setCancelled(true);
         if (player.isDead() || player.getGameMode() == GameMode.SPECTATOR) return;
         boolean charged = player.getAttackCooldown() >= FULL_CHARGE;
         // Use the lighter vanilla hit sound; avoid ENTITY_PLAYER_ATTACK_STRONG.
         playVanillaSwing(player);
+        if (!(entity instanceof Attackable target)) return;
 
         ItemStack weapon = player.getInventory().getItemInMainHand();
         double damage = ItemRegistry.damageOf(weapon);
