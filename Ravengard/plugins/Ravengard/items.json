@@ -57,6 +57,7 @@
       "damage": 25,
       "attackSpeed": 1.7,
       "blockable": true,
+      "swingSound": "hypixel_ravengard:item.knife.swing",
       "classes": ["KNIGHT"]
     },
     "middle_compass": {

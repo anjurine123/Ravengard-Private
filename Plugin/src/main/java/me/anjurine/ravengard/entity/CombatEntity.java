@@ -72,13 +72,29 @@ public abstract class CombatEntity extends ModelEntity implements Attackable {
     private void showDamage(Player player, double points) {
         var random = ThreadLocalRandom.current();
         Location feet = anchor();
+        Vector target = feet.toVector().add(new Vector(0, interactionHeight() * 0.78, 0));
         Vector towardPlayer = player.getLocation().toVector().subtract(feet.toVector()).setY(0);
         if (towardPlayer.isZero()) towardPlayer = feet.getDirection().setY(0);
+        towardPlayer.normalize();
         final double radius = interactionWidth() / 2.0 + 0.3;
-        final double height = interactionHeight() / 1.8 * random.nextInt(21, 25) / 16.0;
-        towardPlayer.normalize().multiply(radius).setY(height);
+        Vector base = target.clone().add(towardPlayer.clone().multiply(radius));
+
+        // Spread numbers on the cross-section perpendicular to the player-to-target line.
+        Vector normal = target.clone().subtract(player.getEyeLocation().toVector());
+        if (normal.lengthSquared() < 1e-8) normal = towardPlayer.clone().multiply(-1);
+        normal.normalize();
+        Vector right = normal.clone().crossProduct(new Vector(0, 1, 0));
+        if (right.lengthSquared() < 1e-8) right = new Vector(1, 0, 0);
+        right.normalize();
+        Vector vertical = right.clone().crossProduct(normal).normalize();
+        final double spread = 0.4;
+        double angle = random.nextDouble(0, Math.PI * 2);
+        double distance = spread * Math.sqrt(random.nextDouble());
+        Vector offset = right.multiply(Math.cos(angle) * distance)
+                .add(vertical.multiply(Math.sin(angle) * distance));
+
         String value = BigDecimal.valueOf(Math.round(points * 100), 2).stripTrailingZeros().toPlainString();
-        TextDisplay display = spawn(feet.add(towardPlayer), TextDisplay.class, text -> {
+        TextDisplay display = spawn(base.add(offset).toLocation(feet.getWorld()), TextDisplay.class, text -> {
             text.text(Component.text(value, TextColor.color(0xEC7B5F)));
             text.setBillboard(Display.Billboard.CENTER);
             text.setBackgroundColor(Color.fromARGB(0));

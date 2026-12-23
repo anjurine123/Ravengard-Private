@@ -36,13 +36,14 @@ import static net.kyori.adventure.text.format.NamedTextColor.*;
 public record ItemDefinition(String material, String name, String color, boolean customName, String model,
                       String rarity, List<String> tags, List<String> classes, List<String> lore, String loreColor,
                       Integer value, Integer damage, Double attackSpeed, Boolean blockable, Integer defense, String modifierId,
-                      String equipment, String asset) {
+                      String equipment, String asset, String swingSound) {
     public static final String PACK = "hypixel_ravengard";
     private static final Key FONT = Key.key(PACK, "ravengard");
 
     public ItemStack build(String id, Map<String, String> badges) {
         if (name == null || name.isBlank()) throw new IllegalArgumentException("Missing name");
         if (material == null) throw new IllegalArgumentException("Missing material");
+        if (swingSound != null && swingSound.isBlank()) throw new IllegalArgumentException("Invalid swingSound");
         Material base = Material.matchMaterial(material);
         if (base == null || !base.isItem() || base.isAir()) throw new IllegalArgumentException("Invalid material: " + material);
 

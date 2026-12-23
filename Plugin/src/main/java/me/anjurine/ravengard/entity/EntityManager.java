@@ -1,12 +1,19 @@
 package me.anjurine.ravengard.entity;
 
 import com.destroystokyo.paper.event.server.ServerTickEndEvent;
+import io.papermc.paper.event.player.PlayerArmSwingEvent;
 import me.anjurine.ravengard.management.item.ItemRegistry;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
+import org.bukkit.Location;
+import org.bukkit.Particle;
+import org.bukkit.Sound;
+import org.bukkit.SoundCategory;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -14,6 +21,7 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.world.WorldUnloadEvent;
+import org.bukkit.util.Vector;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -28,6 +36,8 @@ public final class EntityManager implements Listener {
     private final Set<RavengardEntity> entities = new LinkedHashSet<>();
     private final Map<UUID, RavengardEntity> byHandle = new HashMap<>();
     private final Map<UUID, Integer> lastAttack = new HashMap<>();
+    private final Map<UUID, Integer> lastSwingSound = new HashMap<>();
+    private static final float FULL_CHARGE = 0.99f;
 
     public <T extends RavengardEntity> T register(T entity) {
         if (!entities.add(entity)) return entity;
@@ -75,7 +85,12 @@ public final class EntityManager implements Listener {
         if (!(entity instanceof Attackable target) || !entity.isAlive()) return;
         event.setCancelled(true);
         if (player.isDead() || player.getGameMode() == GameMode.SPECTATOR) return;
-        double damage = ItemRegistry.damageOf(player.getInventory().getItemInMainHand());
+        boolean charged = player.getAttackCooldown() >= FULL_CHARGE;
+        // Use the lighter vanilla hit sound; avoid ENTITY_PLAYER_ATTACK_STRONG.
+        playVanillaSwing(player);
+
+        ItemStack weapon = player.getInventory().getItemInMainHand();
+        double damage = ItemRegistry.damageOf(weapon);
         if (damage <= 0) return;
 
         final int cooldownTicks = 10;
@@ -84,16 +99,48 @@ public final class EntityManager implements Listener {
         Integer previous = lastAttack.get(id);
         if (previous != null && tick - previous < cooldownTicks) return;
         lastAttack.put(id, tick);
-        final float fullCharge = 0.95f;
-        if (player.getAttackCooldown() < fullCharge) damage *= ThreadLocalRandom.current().nextDouble(0.10, 0.11);
+        if (!charged) damage *= ThreadLocalRandom.current().nextDouble(0.10, 0.11);
+        if (charged) {
+            playWeaponSwing(player, weapon);
+            player.getWorld().playSound(player.getLocation(), Sound.ENTITY_PLAYER_ATTACK_SWEEP, SoundCategory.PLAYERS, 1f, 1f);
+            Location sweep = box.getLocation().add(0, box.getInteractionHeight() * 0.5, 0);
+            Vector towardPlayer = player.getLocation().toVector().subtract(sweep.toVector()).setY(0);
+            if (!towardPlayer.isZero()) sweep.add(towardPlayer.normalize().multiply(0.35));
+            player.getWorld().spawnParticle(Particle.SWEEP_ATTACK, sweep, 1, 0, 0, 0, 0);
+        }
         // Interaction attacks are cancelled above, so vanilla won't reset the charge.
         player.resetCooldown();
         target.onAttack(player, damage);
     }
 
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onArmSwing(PlayerArmSwingEvent event) {
+        if (event.getHand() != EquipmentSlot.HAND) return;
+        Player player = event.getPlayer();
+        if (player.isDead() || player.getGameMode() == GameMode.SPECTATOR) return;
+        if (player.getAttackCooldown() < FULL_CHARGE) return;
+        playWeaponSwing(player, player.getInventory().getItemInMainHand());
+    }
+
+    private void playVanillaSwing(Player player) {
+        player.getWorld().playSound(player.getLocation(), Sound.ENTITY_PLAYER_ATTACK_WEAK, SoundCategory.PLAYERS, 1f, 1f);
+    }
+
+    private void playWeaponSwing(Player player, ItemStack weapon) {
+        String swingSound = ItemRegistry.swingSoundOf(weapon);
+        if (swingSound == null) return;
+        UUID id = player.getUniqueId();
+        int tick = Bukkit.getCurrentTick();
+        if (Integer.valueOf(tick).equals(lastSwingSound.get(id))) return;
+        lastSwingSound.put(id, tick);
+        player.getWorld().playSound(player.getLocation(), swingSound, SoundCategory.PLAYERS, 1f, 1f);
+    }
+
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
-        lastAttack.remove(event.getPlayer().getUniqueId());
+        UUID id = event.getPlayer().getUniqueId();
+        lastAttack.remove(id);
+        lastSwingSound.remove(id);
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)

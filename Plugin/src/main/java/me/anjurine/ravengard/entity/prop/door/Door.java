@@ -116,6 +116,7 @@ public final class Door extends AnimatedProp {
         if (operator != null || isAnimating()) return;
         operator = player;
         elapsed = 0;
+        playSound("interact");
 
         // The cast shader keeps the vanilla title offset: row three is 3 + 2 * 19 - 26 = 15px below center.
         final int rowsAbove = 2;

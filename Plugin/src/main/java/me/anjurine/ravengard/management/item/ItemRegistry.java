@@ -83,4 +83,10 @@ public final class ItemRegistry {
         ItemDefinition definition = definitionOf(item);
         return definition == null || definition.damage() == null ? 0 : definition.damage();
     }
+
+    public static String swingSoundOf(ItemStack item) {
+        ItemDefinition definition = definitionOf(item);
+        return definition == null || definition.swingSound() == null || definition.swingSound().isBlank()
+                ? null : definition.swingSound();
+    }
 }
