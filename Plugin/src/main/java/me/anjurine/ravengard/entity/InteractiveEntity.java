@@ -19,8 +19,9 @@ public abstract class InteractiveEntity extends RavengardEntity implements Inter
             Interaction hitbox = spawn(location, Interaction.class, interaction -> {
                 interaction.setInteractionWidth(interactionWidth());
                 interaction.setInteractionHeight(interactionHeight());
-                interaction.setResponsive(true);
-                interaction.setInvulnerable(true);
+                boolean attackable = this instanceof Attackable;
+                interaction.setResponsive(!attackable);
+                interaction.setInvulnerable(!attackable);
                 interaction.setGravity(false);
                 interaction.setSilent(true);
             });

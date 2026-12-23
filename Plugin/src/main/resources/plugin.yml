@@ -8,7 +8,7 @@ load: POSTWORLD
 commands:
   ravengard:
     description: Manage Ravengard props and entities.
-    usage: /ravengard door <model> [yaw]|clear|list|reload
+    usage: /ravengard door <model> [yaw]|dummy [yaw]|clear|list|reload
     permission: ravengard.admin
 
 permissions:

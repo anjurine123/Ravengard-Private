@@ -22,6 +22,10 @@ public abstract class EntityAnimation {
         return true;
     }
 
+    protected final int elapsedTicks() {
+        return elapsed;
+    }
+
     protected void onStart() {}
 
     protected abstract void onFrame(float progress);

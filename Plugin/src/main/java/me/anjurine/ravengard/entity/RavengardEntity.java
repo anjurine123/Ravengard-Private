@@ -57,6 +57,12 @@ public abstract class RavengardEntity {
         manager.unregister(this);
     }
 
+    protected final void removeHandle(Entity handle) {
+        if (!handles.remove(handle)) return;
+        manager.unbind(List.of(handle));
+        handle.remove();
+    }
+
     boolean handlesValid() {
         for (Entity handle : handles) {
             if (!handle.isValid()) return false;

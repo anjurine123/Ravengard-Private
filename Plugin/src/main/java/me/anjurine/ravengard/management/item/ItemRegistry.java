@@ -15,7 +15,7 @@ import java.util.Set;
 
 public final class ItemRegistry {
     private record Config(Map<String, String> badges, Map<String, ItemDefinition> items) {}
-    private record Entry(ItemStack template, int value) {}
+    private record Entry(ItemStack template, ItemDefinition definition) {}
 
     private static final NamespacedKey ITEM_ID = new NamespacedKey("ravengard", "item_id");
     private static Map<String, Entry> items = Map.of();
@@ -38,7 +38,7 @@ public final class ItemRegistry {
             try {
                 if (id.isBlank()) throw new IllegalArgumentException("Empty item ID");
                 ItemStack template = definition.build(id, config.badges == null ? Map.of() : config.badges);
-                registered.put(id, new Entry(template, definition.value() == null ? 0 : definition.value()));
+                registered.put(id, new Entry(template, definition));
             } catch (RuntimeException e) {
                 throw new IllegalArgumentException(file + " [" + id + "]: " + e.getMessage(), e);
             }
@@ -68,9 +68,19 @@ public final class ItemRegistry {
         return item.getPersistentDataContainer().get(ITEM_ID, PersistentDataType.STRING);
     }
 
-    public static int valueOf(ItemStack item) {
+    private static ItemDefinition definitionOf(ItemStack item) {
         String id = idOf(item);
         Entry entry = id == null ? null : items.get(id);
-        return entry == null ? 0 : entry.value;
+        return entry == null ? null : entry.definition;
+    }
+
+    public static int valueOf(ItemStack item) {
+        ItemDefinition definition = definitionOf(item);
+        return definition == null || definition.value() == null ? 0 : definition.value();
+    }
+
+    public static int damageOf(ItemStack item) {
+        ItemDefinition definition = definitionOf(item);
+        return definition == null || definition.damage() == null ? 0 : definition.damage();
     }
 }
