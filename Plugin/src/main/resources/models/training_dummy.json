@@ -1,0 +1,11 @@
+{
+  "originHeight": 1.4375,
+  "parts": [
+    { "name": "root", "parent": null, "pivot": [0.5, -1.44, 0.5] },
+    { "name": "top", "parent": null, "pivot": [0.00068125, -1.3458657, 0.0] },
+    { "name": "torso", "parent": "top", "pivot": [-0.00068125, 0.62461564, 0.0] },
+    { "name": "head", "parent": "torso", "pivot": [0.0, 0.6875, 0.0] },
+    { "name": "arm_r", "parent": "torso", "pivot": [-0.26935625, 0.52854443, 0.0] },
+    { "name": "arm_l", "parent": "torso", "pivot": [0.2235075, 0.52183438, 0.0] }
+  ]
+}

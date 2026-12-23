@@ -113,7 +113,7 @@ public final class Door extends AnimatedProp {
 
     @Override
     public void onInteract(Player player, EquipmentSlot hand) {
-        if (operator != null || isAnimating()) return;
+        if (operator != null || isAnimating() || !withinInteractionRange(player)) return;
         operator = player;
         elapsed = 0;
         playSound("interact");
@@ -164,6 +164,11 @@ public final class Door extends AnimatedProp {
         updateHitboxes();
         applyPose(open);
         play(new SwingAnimation(this, model.animationTicks()));
+    }
+
+    private boolean withinInteractionRange(Player player) {
+        return player.getWorld() == world()
+                && player.getLocation().distanceSquared(anchor()) <= cancelDistance * cancelDistance;
     }
 
     private void finishProgress() {
