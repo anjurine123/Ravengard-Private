@@ -12,6 +12,7 @@ import me.anjurine.ravengard.util.LunarScoreboard;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 
 public final class Ravengard extends JavaPlugin {
@@ -32,8 +33,9 @@ public final class Ravengard extends JavaPlugin {
         new LunarScoreboard(this).register();
         entities = new EntityManager();
         Bukkit.getPluginManager().registerEvents(entities, this);
-        saveResource("trinkets.json", false);
-        Trinkets trinkets = new Trinkets(getDataFolder().toPath().resolve("trinkets.json"), entities);
+        saveResource("trinkets.json", true);
+        Path trinketFile = getDataFolder().toPath().resolve("trinkets.json");
+        Trinkets trinkets = new Trinkets(trinketFile, entities);
         Bukkit.getPluginManager().registerEvents(trinkets, this);
         trinkets.load();
         saveResource("doors.json", true);
