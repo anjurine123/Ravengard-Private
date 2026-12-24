@@ -31,6 +31,7 @@ public abstract class MonsterEntity extends CombatEntity {
     private static final double EPSILON = 1.0E-7;
     private static final double MIN_VELOCITY = 1.0E-4;
     private static final int GROUND_SCAN_DEPTH = 64;
+    private static final double STEP_HEIGHT = 0.6;
 
     private final Vector velocity = new Vector();
     private boolean onGround;
@@ -91,8 +92,8 @@ public abstract class MonsterEntity extends CombatEntity {
         if (isAttacking()) return;
         Attack selected = chooseAttack();
         attack = animation(selected.clip(), selected.windupTicks(), () -> {
-            if (isAlive() && !isDead() && brain.canHit(target)) {
-                strike(target, selected.damage());
+            if (isAlive() && !isDead()) {
+                if (brain.canHit(target)) strike(target, selected.damage());
                 playAttackSound(selected);
             }
         });
@@ -194,10 +195,28 @@ public abstract class MonsterEntity extends CombatEntity {
         double y = current.getY();
         double z = current.getZ();
 
+        double[] unstuck = findUnstuckPosition(world, x, y, z, halfWidth, height);
+        if (unstuck != null) {
+            x = unstuck[0];
+            y = unstuck[1];
+            z = unstuck[2];
+            velocity.setX(velocity.getX() * 0.25);
+            velocity.setZ(velocity.getZ() * 0.25);
+            onGround = true;
+        }
+
         if (velocity.getX() != 0) {
             double nextX = x + velocity.getX();
             if (collides(world, nextX, y, z, halfWidth, height)) {
-                velocity.setX(0);
+                double steppedY = stepHeight(world, nextX, y, z, halfWidth, height);
+                if (Double.isNaN(steppedY)) {
+                    velocity.setX(0);
+                } else {
+                    x = nextX;
+                    y = steppedY;
+                    velocity.setY(0);
+                    onGround = true;
+                }
             } else {
                 x = nextX;
             }
@@ -205,7 +224,15 @@ public abstract class MonsterEntity extends CombatEntity {
         if (velocity.getZ() != 0) {
             double nextZ = z + velocity.getZ();
             if (collides(world, x, y, nextZ, halfWidth, height)) {
-                velocity.setZ(0);
+                double steppedY = stepHeight(world, x, y, nextZ, halfWidth, height);
+                if (Double.isNaN(steppedY)) {
+                    velocity.setZ(0);
+                } else {
+                    z = nextZ;
+                    y = steppedY;
+                    velocity.setY(0);
+                    onGround = true;
+                }
             } else {
                 z = nextZ;
             }
@@ -246,6 +273,52 @@ public abstract class MonsterEntity extends CombatEntity {
         if (Math.abs(movedX) > EPSILON || Math.abs(movedY) > EPSILON || Math.abs(movedZ) > EPSILON) {
             translate(new Vector(movedX, movedY, movedZ));
         }
+    }
+
+    private static double stepHeight(World world, double x, double y, double z,
+                                     double halfWidth, double height) {
+        double raisedY = y + STEP_HEIGHT;
+        if (collides(world, x, raisedY, z, halfWidth, height)) return Double.NaN;
+
+        double support = groundHeight(world, x, raisedY, z, halfWidth);
+        if (Double.isNaN(support) || support <= y + EPSILON || support > y + STEP_HEIGHT + EPSILON) {
+            return Double.NaN;
+        }
+        return collides(world, x, support, z, halfWidth, height) ? Double.NaN : support;
+    }
+
+    private static double[] findUnstuckPosition(World world, double x, double y, double z,
+                                                double halfWidth, double height) {
+        if (!collides(world, x, y, z, halfWidth, height)) return null;
+
+        double bestDistance = Double.MAX_VALUE;
+        double[] best = null;
+        for (int yi = 0; yi <= 12; yi++) {
+            double dy = yi * 0.1;
+            for (int xi = -10; xi <= 10; xi++) {
+                for (int zi = -10; zi <= 10; zi++) {
+                    double candidateX = x + xi * 0.1;
+                    double candidateY = y + dy;
+                    double candidateZ = z + zi * 0.1;
+                    if (collides(world, candidateX, candidateY, candidateZ, halfWidth, height)) continue;
+
+                    double support = groundHeight(world, candidateX, candidateY, candidateZ, halfWidth);
+                    if (!Double.isNaN(support) && support <= candidateY + EPSILON
+                            && support >= y - EPSILON && support <= y + STEP_HEIGHT + EPSILON) {
+                        candidateY = support;
+                    }
+                    double distance = (candidateX - x) * (candidateX - x)
+                            + (candidateY - y) * (candidateY - y)
+                            + (candidateZ - z) * (candidateZ - z);
+                    if (distance < bestDistance) {
+                        bestDistance = distance;
+                        best = new double[]{candidateX, candidateY, candidateZ};
+                    }
+                }
+            }
+            if (best != null && yi > 0) return best;
+        }
+        return best;
     }
 
     private static boolean collides(World world, double x, double y, double z, double halfWidth, double height) {
