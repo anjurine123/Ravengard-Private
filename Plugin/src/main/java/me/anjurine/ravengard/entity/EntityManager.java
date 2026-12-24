@@ -110,9 +110,9 @@ public final class EntityManager implements Listener {
             if (!towardPlayer.isZero()) sweep.add(towardPlayer.normalize().multiply(0.35));
             player.getWorld().spawnParticle(Particle.SWEEP_ATTACK, sweep, 1, 0, 0, 0, 0);
         }
+        target.onAttack(player, damage);
         // Interaction attacks are cancelled above, so vanilla won't reset the charge.
         player.resetCooldown();
-        target.onAttack(player, damage);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

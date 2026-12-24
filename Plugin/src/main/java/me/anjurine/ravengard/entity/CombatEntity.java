@@ -64,6 +64,7 @@ public abstract class CombatEntity extends ModelEntity implements Attackable {
         tint(Color.fromRGB(0xFF6666));
         if (!isAnimating()) playImmediately(hitAnimation());
         showDamage(player, damage);
+        onDamaged(player, damage);
         if (isDead()) {
             // Stop accepting hits immediately, but let the last pose and number finish.
             hitboxes().forEach(this::removeHandle);
@@ -73,6 +74,8 @@ public abstract class CombatEntity extends ModelEntity implements Attackable {
     }
 
     protected abstract EntityAnimation hitAnimation();
+
+    protected void onDamaged(Player attacker, double damage) {}
 
     protected void onDeath(Player killer) {}
 

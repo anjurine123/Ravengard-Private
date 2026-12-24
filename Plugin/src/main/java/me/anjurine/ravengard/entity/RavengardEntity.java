@@ -3,6 +3,7 @@ package me.anjurine.ravengard.entity;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Entity;
+import org.bukkit.util.Vector;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,6 +23,13 @@ public abstract class RavengardEntity {
     public Location anchor() {
         return anchor.clone();
     }
+
+    protected final void translate(Vector delta) {
+        anchor.add(delta);
+        onTranslate(delta);
+    }
+
+    protected void onTranslate(Vector delta) {}
 
     public World world() {
         return anchor.getWorld();

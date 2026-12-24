@@ -8,6 +8,7 @@ import me.anjurine.ravengard.management.item.ItemDefinition;
 import net.kyori.adventure.key.Key;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.SoundCategory;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EquipmentSlot;
@@ -24,11 +25,14 @@ public final class ZombieKnight extends MonsterEntity {
     private static final String WEAPON_MODEL = "item/weapons/swords/iron/iron_sword";
     private static final float[] WEAPON_PIVOT = {0.0625f, 0.075f, 0.040625f};
     private static final String WALK_ANIMATION = "zombie_knight_walk";
+    private static final String HURT_SOUND = "entity.zombie.hurt";
+    private static final String DEATH_SOUND = "entity.zombie.death";
+    private static final String ATTACK_SOUND = "hypixel_ravengard:item.greatsword.swing";
     private static final String[] ATTACK_ANIMATIONS = {
             "zombie_knight_attack",
             "zombie_knight_attack_heavy",
     };
-    private static final double MAX_HEALTH = 200.0;
+    private static final double MAX_HEALTH = 400.0;
 
     private int attackTicksRemaining;
 
@@ -77,12 +81,24 @@ public final class ZombieKnight extends MonsterEntity {
         if (attackTicksRemaining > 0) return;
         String clipId = ATTACK_ANIMATIONS[ThreadLocalRandom.current().nextInt(ATTACK_ANIMATIONS.length)];
         attackTicksRemaining = AnimationRegistry.get(clipId).durationTicks();
+        player.getWorld().playSound(anchor(), ATTACK_SOUND, SoundCategory.HOSTILE, 1f,
+                clipId.endsWith("_heavy") ? 0.75f : 0.95f);
         playImmediately(animation(AnimationRegistry.get(clipId)));
     }
 
     @Override
     protected EntityAnimation hitAnimation() {
         return new NoopHitAnimation();
+    }
+
+    @Override
+    protected void playHurtSound() {
+        world().playSound(anchor(), HURT_SOUND, SoundCategory.HOSTILE, 1f, voicePitch());
+    }
+
+    @Override
+    protected void playDeathSound() {
+        world().playSound(anchor(), DEATH_SOUND, SoundCategory.HOSTILE, 1f, voicePitch());
     }
 
     private EntityAnimation walkAnimation() {

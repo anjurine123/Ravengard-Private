@@ -23,9 +23,6 @@ public final class ModelPart {
         this.item = item;
         this.parent = parent;
         this.pivot = pivot;
-        // Ensure the display always has an item from the moment it exists, so a caller
-        // that never calls tint() (which also applies the item) doesn't end up with an
-        // ItemDisplay rendering nothing.
         display.setItemStack(item);
     }
 
@@ -39,12 +36,13 @@ public final class ModelPart {
         local.rotationXYZ((float) Math.toRadians(pitch), (float) Math.toRadians(yaw), (float) Math.toRadians(roll));
     }
 
-    void apply(Quaternionf facing) {
+    void apply(Quaternionf facing, Vector3f offset) {
         Quaternionf base = parent == null ? facing : parent.rotation;
         base.transform(pivot, position);
         if (parent != null) position.add(parent.position);
         base.mul(local, rotation);
-        display.setTransformation(new Transformation(position, rotation, new Vector3f(1f), new Quaternionf()));
+        Vector3f displayPosition = new Vector3f(position).add(offset);
+        display.setTransformation(new Transformation(displayPosition, rotation, new Vector3f(1f), new Quaternionf()));
         display.setInterpolationDelay(0);
     }
 

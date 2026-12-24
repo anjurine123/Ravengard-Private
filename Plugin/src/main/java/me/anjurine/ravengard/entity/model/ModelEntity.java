@@ -12,6 +12,7 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.util.Vector;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -27,6 +28,7 @@ public abstract class ModelEntity extends AnimatedEntity {
     private final ModelDefinition definition;
     private final Location origin;
     private final Quaternionf facing;
+    private final Vector3f offset = new Vector3f();
     private final List<ModelPart> parts = new ArrayList<>();
     private final Map<String, ModelPart> partsByName = new HashMap<>();
 
@@ -79,7 +81,7 @@ public abstract class ModelEntity extends AnimatedEntity {
         });
         ModelPart part = new ModelPart(display, item, parent, new Vector3f(x, y, z));
         part.tint(Color.WHITE);
-        part.apply(facing);
+        part.apply(facing, offset);
         parts.add(part);
         partsByName.put(name, part);
         return part;
@@ -111,7 +113,14 @@ public abstract class ModelEntity extends AnimatedEntity {
 
     protected final void applyPose() {
         // Parents are registered before their children, so each pivot follows this frame's parent pose.
-        for (ModelPart part : parts) part.apply(facing);
+        for (ModelPart part : parts) part.apply(facing, offset);
+    }
+
+    @Override
+    protected void onTranslate(Vector delta) {
+        super.onTranslate(delta);
+        offset.add((float) delta.getX(), (float) delta.getY(), (float) delta.getZ());
+        applyPose();
     }
 
     protected final void tint(Color color) {

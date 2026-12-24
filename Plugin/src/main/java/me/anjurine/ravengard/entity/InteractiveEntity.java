@@ -2,6 +2,7 @@ package me.anjurine.ravengard.entity;
 
 import org.bukkit.Location;
 import org.bukkit.entity.Interaction;
+import org.bukkit.util.Vector;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,6 +29,13 @@ public abstract class InteractiveEntity extends RavengardEntity implements Inter
             hitboxes.add(hitbox);
         }
         createContents();
+    }
+
+    @Override
+    protected void onTranslate(Vector delta) {
+        for (Interaction hitbox : hitboxes) {
+            hitbox.teleport(hitbox.getLocation().add(delta));
+        }
     }
 
     protected List<Location> interactionLocations() {
