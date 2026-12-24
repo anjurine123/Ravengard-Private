@@ -11,7 +11,7 @@ import org.joml.Vector3f;
 
 public final class ModelPart {
     private final ItemDisplay display;
-    private final ItemStack item;
+    private ItemStack item;
     private final ModelPart parent;
     private final Vector3f pivot;
     private final Quaternionf local = new Quaternionf();
@@ -23,6 +23,16 @@ public final class ModelPart {
         this.item = item;
         this.parent = parent;
         this.pivot = pivot;
+        // Ensure the display always has an item from the moment it exists, so a caller
+        // that never calls tint() (which also applies the item) doesn't end up with an
+        // ItemDisplay rendering nothing.
+        display.setItemStack(item);
+    }
+
+    public void setItem(ItemStack item, ItemDisplay.ItemDisplayTransform transform) {
+        this.item = item;
+        display.setItemDisplayTransform(transform);
+        display.setItemStack(item);
     }
 
     public void rotate(float pitch, float yaw, float roll) {

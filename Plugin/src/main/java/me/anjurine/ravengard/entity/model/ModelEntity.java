@@ -85,6 +85,12 @@ public abstract class ModelEntity extends AnimatedEntity {
         return part;
     }
 
+    protected final ModelPart part(String name) {
+        ModelPart part = partsByName.get(name);
+        if (part == null) throw new IllegalArgumentException("Unknown model part: " + name);
+        return part;
+    }
+
     protected final EntityAnimation animation(AnimationClip clip) {
         for (String name : clip.parts()) {
             if (!partsByName.containsKey(name)) {
