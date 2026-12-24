@@ -17,6 +17,10 @@ public abstract class AnimatedEntity extends InteractiveEntity {
         return animation != null;
     }
 
+    protected final boolean isPlaying(EntityAnimation clip) {
+        return animation != null && animation == clip;
+    }
+
     protected final void play(EntityAnimation animation) {
         this.animation = animation;
         lastFrameTick = Bukkit.getCurrentTick() - 1;

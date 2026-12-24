@@ -10,8 +10,6 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.SoundCategory;
 import org.bukkit.entity.ItemDisplay;
-import org.bukkit.entity.Player;
-import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.concurrent.ThreadLocalRandom;
@@ -24,17 +22,18 @@ public final class ZombieKnight extends MonsterEntity {
     private static final String WEAPON_DISPLAY = "weapon";
     private static final String WEAPON_MODEL = "item/weapons/swords/iron/iron_sword";
     private static final float[] WEAPON_PIVOT = {0.0625f, 0.075f, 0.040625f};
-    private static final String WALK_ANIMATION = "zombie_knight_walk";
+
     private static final String HURT_SOUND = "entity.zombie.hurt";
     private static final String DEATH_SOUND = "entity.zombie.death";
     private static final String ATTACK_SOUND = "hypixel_ravengard:item.greatsword.swing";
-    private static final String[] ATTACK_ANIMATIONS = {
-            "zombie_knight_attack",
-            "zombie_knight_attack_heavy",
-    };
-    private static final double MAX_HEALTH = 400.0;
 
-    private int attackTicksRemaining;
+    private static final String WALK_ANIMATION = "zombie_knight_walk";
+    private static final String ATTACK_ANIMATION = "zombie_knight_attack";
+    private static final String HEAVY_ATTACK_ANIMATION = "zombie_knight_attack_heavy";
+
+    private static final double MAX_HEALTH = 1000.0;
+
+    private int walkFrame;
 
     public ZombieKnight(EntityManager manager, Location feet) {
         super(manager, feet, MODEL, MAX_HEALTH);
@@ -63,27 +62,29 @@ public final class ZombieKnight extends MonsterEntity {
         ItemStack sword = ItemStack.of(Material.IRON_SWORD);
         sword.setData(ITEM_MODEL, Key.key(ItemDefinition.PACK, WEAPON_MODEL));
         weapon.setItem(sword, ItemDisplay.ItemDisplayTransform.THIRDPERSON_RIGHTHAND);
-        playImmediately(walkAnimation());
+        applyFrame(AnimationRegistry.get(WALK_ANIMATION), 0);
     }
 
     @Override
     public void tick() {
         super.tick();
-        if (attackTicksRemaining > 0) {
-            attackTicksRemaining--;
-            return;
-        }
-        if (!isAnimating()) playImmediately(walkAnimation());
+        if (!isAlive() || isDead() || isAnimating() || isAttacking()) return;
+        var walk = AnimationRegistry.get(WALK_ANIMATION);
+        walkFrame = isWalking() ? (walkFrame + 1) % walk.durationTicks() : 0;
+        applyFrame(walk, walkFrame);
     }
 
     @Override
-    public void onInteract(Player player, EquipmentSlot hand) {
-        if (attackTicksRemaining > 0) return;
-        String clipId = ATTACK_ANIMATIONS[ThreadLocalRandom.current().nextInt(ATTACK_ANIMATIONS.length)];
-        attackTicksRemaining = AnimationRegistry.get(clipId).durationTicks();
-        player.getWorld().playSound(anchor(), ATTACK_SOUND, SoundCategory.HOSTILE, 1f,
-                clipId.endsWith("_heavy") ? 0.75f : 0.95f);
-        playImmediately(animation(AnimationRegistry.get(clipId)));
+    protected Attack chooseAttack() {
+        return ThreadLocalRandom.current().nextBoolean()
+                ? new Attack(AnimationRegistry.get(ATTACK_ANIMATION), 8, 3.0)
+                : new Attack(AnimationRegistry.get(HEAVY_ATTACK_ANIMATION), 9, 4.0);
+    }
+
+    @Override
+    protected void playAttackSound(Attack attack) {
+        world().playSound(anchor(), ATTACK_SOUND, SoundCategory.HOSTILE, 1f,
+                attack.clip().id().equals(HEAVY_ATTACK_ANIMATION) ? 0.75f : 0.95f);
     }
 
     @Override
@@ -99,9 +100,5 @@ public final class ZombieKnight extends MonsterEntity {
     @Override
     protected void playDeathSound() {
         world().playSound(anchor(), DEATH_SOUND, SoundCategory.HOSTILE, 1f, voicePitch());
-    }
-
-    private EntityAnimation walkAnimation() {
-        return animation(AnimationRegistry.get(WALK_ANIMATION));
     }
 }

@@ -24,6 +24,10 @@ public abstract class RavengardEntity {
         return anchor.clone();
     }
 
+    protected final void setAnchorYaw(float yaw) {
+        anchor.setYaw(yaw);
+    }
+
     protected final void translate(Vector delta) {
         anchor.add(delta);
         onTranslate(delta);

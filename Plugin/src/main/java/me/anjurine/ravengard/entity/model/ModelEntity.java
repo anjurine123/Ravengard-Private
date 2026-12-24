@@ -26,6 +26,7 @@ import static io.papermc.paper.datacomponent.DataComponentTypes.ITEM_MODEL;
 public abstract class ModelEntity extends AnimatedEntity {
     private final String model;
     private final ModelDefinition definition;
+    private final double yawOffset;
     private final Location origin;
     private final Quaternionf facing;
     private final Vector3f offset = new Vector3f();
@@ -49,9 +50,10 @@ public abstract class ModelEntity extends AnimatedEntity {
         super(manager, feet);
         this.model = model;
         this.definition = definition;
+        yawOffset = definition == null ? 0 : definition.yawOffset();
         origin = feet.clone().add(0, originHeight, 0);
         origin.setRotation(0, 0);
-        facing = new Quaternionf().rotationY((float) Math.toRadians(-feet.getYaw()));
+        facing = new Quaternionf().rotationY((float) Math.toRadians(-(feet.getYaw() + yawOffset)));
     }
 
     protected final void createModel() {
@@ -94,20 +96,42 @@ public abstract class ModelEntity extends AnimatedEntity {
     }
 
     protected final EntityAnimation animation(AnimationClip clip) {
+        return animation(clip, this::applyFrame);
+    }
+
+    protected final EntityAnimation animation(AnimationClip clip, int windupTicks, Runnable strike) {
+        if (windupTicks < 0 || windupTicks >= clip.durationTicks()) {
+            throw new IllegalArgumentException(clip.id() + ": hit frame outside animation: " + windupTicks);
+        }
+        return animation(clip, (sample, frame) -> {
+            applyFrame(sample, frame);
+            // playImmediately applies frame zero on the tick the attack starts.
+            if (frame == windupTicks) strike.run();
+        });
+    }
+
+    private EntityAnimation animation(AnimationClip clip, SampledAnimation.Pose pose) {
         for (String name : clip.parts()) {
             if (!partsByName.containsKey(name)) {
                 throw new IllegalArgumentException("Animation " + clip.id() + " references unknown part: " + name);
             }
         }
-        return new SampledAnimation(clip, this::applyFrame);
+        return new SampledAnimation(clip, pose);
     }
 
-    private void applyFrame(AnimationClip clip, int frame) {
+    protected final void applyFrame(AnimationClip clip, int frame) {
         List<String> names = clip.parts();
         for (int i = 0; i < names.size(); i++) {
             AnimationClip.Joint joint = clip.joint(frame, i);
             partsByName.get(names.get(i)).rotate(joint.pitch(), joint.yaw(), joint.roll());
         }
+        applyPose();
+    }
+
+    protected final void face(float yaw) {
+        if (anchor().getYaw() == yaw) return;
+        setAnchorYaw(yaw);
+        facing.rotationY((float) Math.toRadians(-(yaw + yawOffset)));
         applyPose();
     }
 

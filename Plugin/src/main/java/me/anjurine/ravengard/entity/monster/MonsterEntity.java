@@ -2,10 +2,14 @@ package me.anjurine.ravengard.entity.monster;
 
 import me.anjurine.ravengard.entity.CombatEntity;
 import me.anjurine.ravengard.entity.EntityManager;
+import me.anjurine.ravengard.entity.animation.AnimationClip;
+import me.anjurine.ravengard.entity.animation.EntityAnimation;
 import org.bukkit.Location;
 import org.bukkit.SoundCategory;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.damage.DamageSource;
+import org.bukkit.damage.DamageType;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -29,6 +33,22 @@ public abstract class MonsterEntity extends CombatEntity {
 
     private final Vector velocity = new Vector();
     private boolean onGround;
+    private MonsterBrain brain;
+    private EntityAnimation attack;
+
+    protected record Attack(AnimationClip clip, int windupTicks, double damage) {}
+
+    protected abstract Attack chooseAttack();
+
+    protected void playAttackSound(Attack attack) {}
+
+    protected double meleeReach() {
+        return 2.4;
+    }
+
+    protected double attackStartRange() {
+        return 1.7;
+    }
 
     protected MonsterEntity(EntityManager manager, Location feet, String model, double originHeight, double maxHealth) {
         super(manager, feet, model, originHeight, maxHealth);
@@ -43,6 +63,7 @@ public abstract class MonsterEntity extends CombatEntity {
     @Override
     protected void onDamaged(Player attacker, double damage) {
         if (isDead()) return;
+        brain().retaliate(attacker);
         playHurtSound();
         applyKnockback(attacker);
     }
@@ -50,15 +71,71 @@ public abstract class MonsterEntity extends CombatEntity {
     @Override
     protected void onDeath(Player killer) {
         velocity.zero();
+        stopAnimation();
+        attack = null;
+        brain = null;
         playDeathSound();
+    }
+
+    private MonsterBrain brain() {
+        if (brain == null) brain = new MonsterBrain(this);
+        return brain;
+    }
+
+    final boolean isAttacking() {
+        return attack != null;
+    }
+
+    final void beginAttack(Player target) {
+        if (isAttacking()) return;
+        Attack selected = chooseAttack();
+        attack = animation(selected.clip(), selected.windupTicks(), () -> {
+            if (isAlive() && !isDead() && brain.canHit(target)) {
+                strike(target, selected.damage());
+                playAttackSound(selected);
+            }
+        });
+        playImmediately(attack);
+    }
+
+    private void strike(Player target, double damage) {
+        // Attribute the hit to the registered Interaction, including on peaceful adventure maps.
+        DamageSource source = DamageSource.builder(DamageType.MOB_ATTACK)
+                .withDirectEntity(hitbox()).withCausingEntity(hitbox()).build();
+        target.damage(damage, source);
     }
 
     @Override
     public void tick() {
+        // Keep the final recovery frame visible until the next tick.
+        if (!isPlaying(attack)) attack = null;
         super.tick();
         if (!isAlive() || isDead()) return;
+        MonsterBrain ai = brain();
+        ai.step(onGround);
+        face(ai.getYRot());
+        if (isWalking()) {
+            double yaw = Math.toRadians(ai.getYRot());
+            double acceleration = onGround ? ai.zza * ai.getSpeed() : ai.zza * 0.02;
+            velocity.setX(velocity.getX() - Math.sin(yaw) * acceleration);
+            velocity.setZ(velocity.getZ() + Math.cos(yaw) * acceleration);
+            if (onGround && ai.isJumping()) velocity.setY(0.42 + GRAVITY);
+        }
         if (onGround && velocity.isZero()) return;
         tickMovement();
+    }
+
+    @Override
+    protected void onTranslate(Vector delta) {
+        super.onTranslate(delta);
+        if (brain != null) {
+            Location feet = anchor();
+            brain.setPos(feet.getX(), feet.getY(), feet.getZ());
+        }
+    }
+
+    protected final boolean isWalking() {
+        return brain != null && brain.zza > 0 && !isAttacking();
     }
 
     private void applyKnockback(Player attacker) {

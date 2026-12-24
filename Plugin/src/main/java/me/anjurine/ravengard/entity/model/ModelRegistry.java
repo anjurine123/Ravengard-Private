@@ -15,7 +15,7 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 public final class ModelRegistry {
-    private record Config(Double originHeight, List<PartConfig> parts) {}
+    private record Config(Double originHeight, Double yawOffset, List<PartConfig> parts) {}
 
     private record PartConfig(String name, String parent, List<Float> pivot) {}
 
@@ -65,6 +65,10 @@ public final class ModelRegistry {
         if (config == null) throw new IllegalArgumentException(file + ": empty model");
         if (config.originHeight == null || !Double.isFinite(config.originHeight)) {
             throw new IllegalArgumentException(file + ": invalid originHeight");
+        }
+        double yawOffset = config.yawOffset == null ? 0 : config.yawOffset;
+        if (!Double.isFinite(yawOffset)) {
+            throw new IllegalArgumentException(file + ": invalid yawOffset");
         }
         if (config.parts == null || config.parts.isEmpty()) {
             throw new IllegalArgumentException(file + ": missing parts");
@@ -123,6 +127,6 @@ public final class ModelRegistry {
                 throw new IllegalArgumentException(file + ": cyclic model hierarchy " + cyclic);
             }
         }
-        return new ModelDefinition(id, config.originHeight, ordered);
+        return new ModelDefinition(id, config.originHeight, yawOffset, ordered);
     }
 }

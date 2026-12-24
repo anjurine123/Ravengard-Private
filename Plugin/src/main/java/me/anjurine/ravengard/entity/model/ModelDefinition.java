@@ -7,11 +7,13 @@ public final class ModelDefinition {
 
     private final String id;
     private final double originHeight;
+    private final double yawOffset;
     private final List<Part> parts;
 
-    ModelDefinition(String id, double originHeight, List<Part> parts) {
+    ModelDefinition(String id, double originHeight, double yawOffset, List<Part> parts) {
         this.id = id;
         this.originHeight = originHeight;
+        this.yawOffset = yawOffset;
         this.parts = List.copyOf(parts);
     }
 
@@ -21,6 +23,10 @@ public final class ModelDefinition {
 
     public double originHeight() {
         return originHeight;
+    }
+
+    public double yawOffset() {
+        return yawOffset;
     }
 
     public List<Part> parts() {
