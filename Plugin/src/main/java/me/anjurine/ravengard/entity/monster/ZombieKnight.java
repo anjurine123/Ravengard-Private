@@ -5,6 +5,7 @@ import me.anjurine.ravengard.entity.animation.AnimationRegistry;
 import me.anjurine.ravengard.entity.animation.EntityAnimation;
 import me.anjurine.ravengard.entity.model.ModelPart;
 import me.anjurine.ravengard.management.item.ItemDefinition;
+import me.anjurine.ravengard.management.item.ItemRegistry;
 import net.kyori.adventure.key.Key;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -20,12 +21,11 @@ public final class ZombieKnight extends MonsterEntity {
     private static final String MODEL = "zombie_knight";
     private static final String WEAPON_PART = "item";
     private static final String WEAPON_DISPLAY = "weapon";
-    private static final String WEAPON_MODEL = "item/weapons/swords/iron/iron_sword";
     private static final float[] WEAPON_PIVOT = {0.0625f, 0.075f, 0.040625f};
 
     private static final String HURT_SOUND = "entity.zombie.hurt";
     private static final String DEATH_SOUND = "entity.zombie.death";
-    private static final String ATTACK_SOUND = "hypixel_ravengard:item.greatsword.swing";
+    private static final String ATTACK_SOUND = "hypixel_ravengard:item.sword.swing";
 
     private static final String WALK_ANIMATION = "zombie_knight_walk";
     private static final String ATTACK_ANIMATION = "zombie_knight_attack";
@@ -34,6 +34,7 @@ public final class ZombieKnight extends MonsterEntity {
     private static final double MAX_HEALTH = 1000.0;
 
     private int walkFrame;
+    private ItemStack sword;
 
     public ZombieKnight(EntityManager manager, Location feet) {
         super(manager, feet, MODEL, MAX_HEALTH);
@@ -59,8 +60,7 @@ public final class ZombieKnight extends MonsterEntity {
                 WEAPON_PIVOT[1],
                 WEAPON_PIVOT[2]
         );
-        ItemStack sword = ItemStack.of(Material.IRON_SWORD);
-        sword.setData(ITEM_MODEL, Key.key(ItemDefinition.PACK, WEAPON_MODEL));
+        sword = ItemRegistry.create("iron_sword");
         weapon.setItem(sword, ItemDisplay.ItemDisplayTransform.THIRDPERSON_RIGHTHAND);
         applyFrame(AnimationRegistry.get(WALK_ANIMATION), 0);
     }
@@ -76,9 +76,10 @@ public final class ZombieKnight extends MonsterEntity {
 
     @Override
     protected Attack chooseAttack() {
+        double weaponDamage = ItemRegistry.damageOf(sword);
         return ThreadLocalRandom.current().nextBoolean()
-                ? new Attack(AnimationRegistry.get(ATTACK_ANIMATION), 8, 3.0)
-                : new Attack(AnimationRegistry.get(HEAVY_ATTACK_ANIMATION), 9, 4.0);
+                ? new Attack(AnimationRegistry.get(ATTACK_ANIMATION), 8, weaponDamage * 0.97)
+                : new Attack(AnimationRegistry.get(HEAVY_ATTACK_ANIMATION), 9, weaponDamage * 1.02);
     }
 
     @Override

@@ -48,6 +48,18 @@
       "lore": ["Place a compatible item into", "this slot to equip it."],
       "loreColor": "#555555"
     },
+    "iron_sword": {
+      "material": "iron_sword",
+      "name": "Iron Sword",
+      "model": "item/weapons/swords/iron/iron_sword",
+      "rarity": "RARE",
+      "tags": ["SWORD"],
+      "damage": 43,
+      "attackSpeed": 1.2,
+      "blockable": true,
+      "swingSound": "hypixel_ravengard:item.sword.swing",
+      "classes": ["KNIGHT"]
+    },
     "rusty_sword": {
       "material": "stick",
       "name": "Rusty Sword",

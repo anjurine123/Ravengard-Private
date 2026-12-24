@@ -4,6 +4,7 @@ import me.anjurine.ravengard.entity.CombatEntity;
 import me.anjurine.ravengard.entity.EntityManager;
 import me.anjurine.ravengard.entity.animation.AnimationClip;
 import me.anjurine.ravengard.entity.animation.EntityAnimation;
+import me.anjurine.ravengard.management.status.Health;
 import org.bukkit.Location;
 import org.bukkit.SoundCategory;
 import org.bukkit.World;
@@ -102,7 +103,7 @@ public abstract class MonsterEntity extends CombatEntity {
         // Attribute the hit to the registered Interaction, including on peaceful adventure maps.
         DamageSource source = DamageSource.builder(DamageType.MOB_ATTACK)
                 .withDirectEntity(hitbox()).withCausingEntity(hitbox()).build();
-        target.damage(damage, source);
+        target.damage(damage / Health.HEALTH_SCALE, source);
     }
 
     @Override
