@@ -111,8 +111,9 @@ public class Listener implements org.bukkit.event.Listener {
     @EventHandler
     public void onRespawn(PlayerPostRespawnEvent event) {
         Player player = event.getPlayer();
-        stamina(player).refill();
-        StarterKit.give(player, player.getWorld());
+        teleport(player, 5, 66, 0);
+        look(player, 90, 0);
+        hud.update(player, Stamina.StaminaBar.read(player));
     }
 
     @EventHandler(ignoreCancelled = true)
